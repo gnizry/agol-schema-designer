@@ -15,11 +15,13 @@
   /* opt: { selected: {id:true}, click: function(id) -> מחרוזת attribute (למשל onclick="..."), plain: true לקובץ SVG סטטי } */
   function svg(m, opt) {
     opt = opt || {}; var sel = opt.selected || {}, out = [], H, parts = m.parts || [];
-    function shape(id, d, base) {
-      var on = sel[id], st = on ? base.replace(/fill="[^"]*"/, 'fill="#9ed0ff"').replace(/stroke="[^"]*"/, 'stroke="#0b63c5"') : base;
-      return '<path id="' + esc(id) + '" d="' + d + '" ' + st + (opt.click ? ' style="cursor:pointer" ' + opt.click(id) : '') + '/>';
+    function shape(id, d, base, anc) {
+      var on = sel[id], x = opt.xmode, st = on ? base.replace(/fill="[^"]*"/, 'fill="' + (x ? '#f6b8b0' : '#9ed0ff') + '"').replace(/stroke="[^"]*"/, 'stroke="' + (x ? '#c0392b' : '#0b63c5') + '"') : base;
+      var o = '<path id="' + esc(id) + '" d="' + d + '" ' + st + (opt.click ? ' style="cursor:pointer" ' + opt.click(id) : '') + '/>';
+      if (x && anc) { var z = anc[2]; o += '<rect x="' + anc[0].toFixed(1) + '" y="' + anc[1].toFixed(1) + '" width="' + z + '" height="' + z + '" rx="3" fill="' + (on ? '#c0392b' : '#fde8e6') + '" stroke="#c0392b" stroke-width="1.5" pointer-events="none"/><text x="' + (anc[0] + z / 2).toFixed(1) + '" y="' + (anc[1] + z * 0.75).toFixed(1) + '" font-family="Arial, sans-serif" font-size="' + (z > 20 ? 20 : 14) + '" font-weight="bold" text-anchor="middle" fill="' + (on ? '#fff' : '#c0392b') + '" pointer-events="none">X</text>'; }
+      return o;
     }
-    function rect(id, x, y, w, h, base) { return shape(id, 'M' + x + ' ' + y + ' H' + (x + w) + ' V' + (y + h) + ' H' + x + ' Z', base); }
+    function rect(id, x, y, w, h, base) { var z = h <= 50 ? 17 : 26; return shape(id, 'M' + x + ' ' + y + ' H' + (x + w) + ' V' + (y + h) + ' H' + x + ' Z', base, w >= z + 8 ? [x + 3, y + 3, z] : [x + w / 2 - z / 2, y + 3, z]); }
     function txt(x, y, t, size, w, fill) { return '<text x="' + x + '" y="' + y + '" font-family="Arial, sans-serif" font-size="' + (size || 14) + '" font-weight="' + (w || 'normal') + '" text-anchor="middle" fill="' + (fill || '#3b2a14') + '" pointer-events="none">' + esc(t) + '</text>'; }
     var poles = parts.filter(function (p) { return p.id.indexOf('POLE') === 0; }), boards = parts.filter(function (p) { return p.id.indexOf('BOARD') === 0; });
     var ACC = { ACC_TL: [36, 70, 48, 18], ACC_TR: [376, 70, 48, 18], ACC_BL: [36, 214, 48, 18], ACC_BR: [376, 214, 48, 18], ACC_T: [200, 166, 60, 16], ACC_B: [200, 268, 60, 16] }, ACCBASE = 'fill="#f6b73c" stroke="#9a6a00" stroke-width="2"';
@@ -385,6 +387,11 @@ concat('&lt;table&gt;&lt;tr&gt;${cols.map((f) => '&lt;th&gt;' + f.alias + '&lt;/
   const rSum = (S, ent, arr) => { const c = opts(S).repeatSummaries && opts(S).repeatSummaries[ent.name]; if (!c || !arr.length) return ''; return clip(arr.map((r) => c.label ? c.label.map((n) => r[n]).filter((x) => x).join(' ') : r[c.join]).filter((x) => x).join(', '), c.max); };
   /* image-map של הדגם שנבחר: קליק על צורה מוסיף/מסיר שורת רכיב */
   const curIM = () => { const c = st.sign && (st.sign.ModelCode || st.sign.SignModel), ms = opts(st.S).imageMaps || []; if (!c) return null; return ms.find((m) => { const t = String(c); return t === m.model || (t.indexOf(m.model) === 0 && !/[\w.]/.test(t.charAt(m.model.length))); }) || null; };
+  /* ביקור עם visitBadMap: ציור הדגם עם ריבוע X ליד כל רכיב. סימון X יוצר שורת מצב "לא תקין" ומצב השלט בביקור נהיה "לא תקין" */
+  const partKey = (p) => p.GlobalID || p.__k || (p.__k = uid());
+  const partImId = (m, p) => { if (p.__im) return p.__im; const hit = ImageMaps.parts(m).find((x) => x.type === p.ComponentType && (!x.level || x.level === p.Level) && (!x.dir || x.dir === p.Direction)); return hit ? hit.id : null; };
+  const badWidget = (S, m, vi, v) => { const sel = {}, rows = v.__ps || []; st.parts.forEach((p) => { const id = partImId(m, p); if (id && rows.some((r) => r.RelatedPartGlobalID === partKey(p))) sel[id] = true; }); const n = Object.keys(sel).length;
+    return `<div style="margin:8px 6px;background:#fff;border:1px solid ${LINE};border-radius:6px;padding:6px"><div style="font-size:13px;color:#5F6B5C;margin-bottom:4px">סמן X ליד כל רכיב שאינו תקין (${esc(m.model)}) · סומנו ${n}</div><div style="max-width:340px;margin:auto">${ImageMaps.svg(m, { selected: sel, xmode: true, click: (id) => `onclick="SimA.badTog(${vi},'${id}')"` })}</div>${n ? '<div style="margin-top:6px;background:#FDECEA;border:1px solid #F5B5AD;border-radius:6px;padding:5px 8px;font-size:12px;color:#8A1F11">יש רכיב לא תקין, לכן מצב השלט בביקור נקבע אוטומטית "לא תקין".</div>' : '<div style="font-size:11px;color:#8A938A;margin-top:3px">לא סומן רכיב: מצב השלט בביקור נבחר ידנית.</div>'}</div>`; };
   const imWidget = (m) => { const sel = {}; st.parts.forEach((p) => { if (p.__im) sel[p.__im] = true; }); const n = Object.keys(sel).length; return `<div style="margin:8px 6px;background:#fff;border:1px solid ${LINE};border-radius:6px;padding:6px"><div style="font-size:13px;color:#5F6B5C;margin-bottom:4px">סמן בציור את רכיבי השלט (${esc(m.model)}) · נבחרו ${n}</div><div style="max-width:340px;margin:auto">${ImageMaps.svg(m, { selected: sel, click: (id) => `onclick="SimA.imTog('${id}')"` })}</div><div style="font-size:11px;color:#8A938A;margin-top:3px">ציור טיוטה לפי ספר השילוט · ${esc(m.status || '')}</div></div>`; };
   function mControl(S, ent, f, vals, up, onch) {
     const d = dom(S, f), v = vals[f.name] == null ? '' : vals[f.name], ro = readonly(f) || lockEdit(f);
@@ -460,7 +467,7 @@ concat('&lt;table&gt;&lt;tr&gt;${cols.map((f) => '&lt;th&gt;' + f.alias + '&lt;/
       const arrow = (t, on, dis) => `<span onclick="${dis ? '' : on}" style="font-size:22px;padding:0 6px;color:${dis ? '#BDBDBD' : '#444'};cursor:${dis ? 'default' : 'pointer'}">${t}</span>`;
       const bar = `<div dir="ltr" style="display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px;border:1px solid ${LINE};border-radius:26px;background:#F4F8F3;padding:4px 8px"><span onclick="SimA.add('${kind}')" title="הוסף" style="width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid ${LINE};display:flex;align-items:center;justify-content:center;cursor:pointer">${IC.plus}</span><span style="display:flex;align-items:center;font-size:15px">${n > 1 ? arrow('‹', `SimA.pg('${kind}',-1)`, i <= 0) : ''}<span dir="rtl" style="min-width:70px;text-align:center">${n ? (i + 1) + ' מתוך ' + n : '0 מתוך 0'}</span>${n > 1 ? arrow('›', `SimA.pg('${kind}',1)`, i >= n - 1) : ''}</span><span onclick="${n ? `SimA.del('${kind}')` : ''}" title="מחק" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:${n ? 'pointer' : 'default'}">${IC.trash(n ? '#555' : '#BDBDBD')}</span></div>`;
       const sumNote = summaryNote(S, ent, arr, i);
-      const body = n ? mFields(S, ent, arr[i], up, `${onchFn}.bind(null,${i})`, true) + (kind === 'visits' && M.C ? psBlock(S, M, String(i), arr[i]) : '') : `<div style="padding:14px 10px;color:#757575">אין רשומות. לחץ + להוספה.</div>`;
+      const body = n ? mFields(S, ent, arr[i], up, `${onchFn}.bind(null,${i})`, true) + (kind === 'visits' && M.C ? (opts(S).visitBadMap && curIM() ? badWidget(S, curIM(), i, arr[i]) : psBlock(S, M, String(i), arr[i])) : '') : `<div style="padding:14px 10px;color:#757575">אין רשומות. לחץ + להוספה.</div>`;
       const sy = rsty(S, ent.name);
       const imm = kind === 'parts' ? curIM() : null; return band(title + ' (' + n + ')', key, rSum(S, ent, arr), sy, sy ? secNo(S, ent.name) : '', '') + (isCol(key) ? '' : `<div style="margin:0 ${sy ? 0 : 8}px;border:${sy ? (badge(S) ? '2px' : '1px') + ' solid ' + sy.c : '1px solid ' + LINE};border-radius:${sy ? '0 0 6px 6px' : '4px'};background:${sy ? tint(sy.c, 0.88) : '#DCE8DA'};padding:0 4px 4px">${imm ? imWidget(imm) : ''}${body}${bar}</div>` + sumNote);
     };
@@ -823,6 +830,10 @@ concat('&lt;table&gt;&lt;tr&gt;${cols.map((f) => '&lt;th&gt;' + f.alias + '&lt;/
     closeV() { st.vview = false; st.psform = null; rr(); },
     grp(k) { st.col[k] = !isCol(k); rr(); },
     tab(k) { st.tab = k; rr(); }, variant(v) { st.variant = v; st.modal = null; rr(); }, auto(c) { st.auto = c; rr(); },
+    badTog(vi, id) { const m = curIM(), v = st.visits[vi]; if (!m || !v) return; const M = model(st.S), p = st.parts.find((x) => partImId(m, x) === id); if (!p) return; const rows = v.__ps || (v.__ps = []), k = partKey(p), j = rows.findIndex((r) => r.RelatedPartGlobalID === k);
+      if (j >= 0) rows.splice(j, 1); else { const r = newRow(M.C.ent); r.RelatedPartGlobalID = k; r.PartStatusAtVisit = 'לא תקין'; rows.push(r); }
+      if (rows.length) v.StatusAtVisit = 'לא תקין'; else if (v.StatusAtVisit === 'לא תקין') v.StatusAtVisit = '';
+      allDerive(); rr(); },
     imTog(id) { const m = curIM(); if (!m) return; const M = model(st.S), p = ImageMaps.parts(m).find((x) => x.id === id); if (!p) return; const i = st.parts.findIndex((r) => r.__im === id);
       if (i >= 0) { st.parts.splice(i, 1); st.pi = Math.max(0, Math.min(st.pi, st.parts.length - 1)); } else { const r = newRow(M.A.ent); r.__im = id; r.ComponentType = p.type; if (p.level) r.Level = p.level; if (p.dir) r.Direction = p.dir; if (p.side) r.Side = p.side; if (/^ACC_/.test(p.id)) r.ComponentNotes = p.label; st.parts.push(r); st.pi = st.parts.length - 1; autoNum(st.pi); }
       allDerive(); rr(); },

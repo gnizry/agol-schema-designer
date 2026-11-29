@@ -359,7 +359,7 @@
     const cext = (anyParent ? ['parent'] : []).concat(anyExt ? ['ext'] : [], anyImg ? ['media::image'] : [], anyExcl ? ['excl'] : [], anyIncl ? ['incl'] : []);
     /* settings בסגנון Advanced Template: instance_name מזהה כל רשומה בתיבת הדואר (Inbox/Outbox/Sent) לפי מזהה השלט; allow_* נשארים בהגדרות הפרסום */
     const idF = S.sim && S.sim.idField;
-    const settings = [Object.assign({ form_title: (S.meta && S.meta.title) || 'סקר', form_id: (S.meta && S.meta.key) || 'survey', version: new Date().toISOString().slice(0, 10).replace(/-/g, ''), submission_url: subUrl }, idF && rows.some((r) => r.name === idF) ? { instance_name: (function () { const has = (n) => rows.some((r) => r.name === n); const opt = (n) => has(n) ? "if(${" + n + "} != '', concat(' | ', ${" + n + "}), '')" : null; const parts = ["if(${" + idF + "} != '', ${" + idF + "}, 'שלט חדש')"].concat((OPT.instanceFields || []).map(opt).filter(Boolean), ["concat(' | ', format-date(now(), '%d/%m/%Y %H:%M'))"]); return 'concat(' + parts.join(', ') + ')'; })() } : {}, OPT.defaultLanguage ? { default_language: OPT.defaultLanguage } : {})];
+    const settings = [Object.assign({ form_title: (S.meta && S.meta.title) || 'סקר', form_id: ((dep || o.submissionUrl) && S.sim && S.sim.main) ? S.sim.main : ((S.meta && S.meta.key) || 'survey'), version: new Date().toISOString().slice(0, 10).replace(/-/g, ''), submission_url: subUrl }, idF && rows.some((r) => r.name === idF) ? { instance_name: (function () { const has = (n) => rows.some((r) => r.name === n); const opt = (n) => has(n) ? "if(${" + n + "} != '', concat(' | ', ${" + n + "}), '')" : null; const parts = ["if(${" + idF + "} != '', ${" + idF + "}, 'שלט חדש')"].concat((OPT.instanceFields || []).map(opt).filter(Boolean), ["concat(' | ', format-date(now(), '%d/%m/%Y %H:%M'))"]); return 'concat(' + parts.join(', ') + ')'; })() } : {}, OPT.defaultLanguage ? { default_language: OPT.defaultLanguage } : {})];
     rows.forEach((r) => { if (r.required && r.type !== 'begin_repeat' && !r.required_message) r.required_message = 'יש למלא שדה זה'; });
     { /* כרטיס HTML לכתובת היערנית: השדות נשארים (נשמרים בשירות) אך מוסתרים, ומוצגים בכרטיס אחד */
       const AC = OPT.addressCard;
@@ -371,6 +371,11 @@
           rows.splice(idx, 0, { type: 'note', name: 'AddressCard', label: '<div dir="rtl" style="width:100%; direction:rtl; text-align:right; background-color:#ffffff; border:1px solid #cfdcd6; border-radius:10px;"><table dir="rtl" width="100%" style="width:100%; direction:rtl; border-collapse:collapse;">' + trs.join('') + '</table></div>', 'bind::esri:fieldType': 'null' });
         }
       }
+    }
+    { /* עריכת רשומות קיימות בחזרות (Inbox): query מוריד את הרשומות הקשורות מהשרת ו-allowUpdates מאפשר לערוך אותן. הסדר "query allowUpdates=true" נדרש (לפי Esri). ברירת מחדל: רכיבים וביקורים; מצבי רכיבים (חזרה מקוננת) לא נכללים, ראו C2 */
+      const ER = OPT.editRepeats || ['SignParts', 'SignVisits'];
+      rows.forEach((r) => { if (r.type === 'begin_repeat' && ER.indexOf(r.name) >= 0) r['bind::esri:parameters'] = 'query allowUpdates=true'; });
+      rep.open.push('חזרות עריכה: bind::esri:parameters = "query allowUpdates=true" נוסף ל-' + ER.join(', ') + ' כדי שהרשומות יימשכו מהשרת ל-Inbox ויהיו ניתנות לעדכון. לאמת במכשיר; מצבי רכיבים (חזרה מקוננת) לא הוגדרו.');
     }
     if (OPT.scenarios) { /* תרחישי טופס: new (מיפוי שלט חדש) / update (עדכון שלט קיים) / visit (ביקור). הסתרה ב-body::esri:visible ולא ב-relevant, כדי שערכים קיימים לא יימחקו */
       const SCN_NOTE_FIELDS = OPT.scenarioSummary || ['SignID', 'SignModel', 'SignStatus'];
@@ -397,7 +402,7 @@
         const iVis = rows.findIndex((r) => r.name === 'g_SignVisits');
         if (iVis >= 0) { rows.splice(iVis, 0, { type: 'calculate', name: 'SignParts_codes', label: '', calculation: "join(' ', ${PartCode})", 'bind::esri:fieldType': 'null' }); }
         const st = rows.findIndex((r) => r.name === 'StatusAtVisit'), stRow = rows[st];
-        const vb = flds.map((x) => ({ type: 'select_multiple Parts_' + x.f.key, name: 'VB_' + x.f.key, label: 'סמן X ליד כל רכיב שאינו תקין' + (x.f.lvl ? ' – רמה ' + x.f.lvl : ''), hint: 'לחיצה על ריבוע ה-X ליד הרכיב מסמנת אותו כלא תקין. לכל רכיב שסומן נוצרת שורת מצב רכיב. אם הכל תקין, אל תסמן כלום.', appearance: 'image-map', relevant: imModelIs(x.m), 'media::image': x.f.svg.replace(/^im-/, 'iv-'), 'bind::esri:fieldType': 'null' }));
+        const vb = flds.map((x) => ({ type: 'select_multiple Parts_' + x.f.key, name: 'VB_' + x.f.key, label: 'לחץ על כל רכיב שאינו תקין' + (x.f.lvl ? ' – רמה ' + x.f.lvl : ''), hint: 'לחיצה על הרכיב צובעת אותו בכחול ומסמנת אותו כלא תקין; לחיצה נוספת מבטלת. לכל רכיב שסומן נוצרת שורת מצב רכיב. אם הכל תקין, אל תסמן כלום.', appearance: 'image-map', relevant: imModelIs(x.m), 'media::image': x.f.svg.replace(/^im-/, 'iv-'), 'bind::esri:fieldType': 'null' }));
         const cnt = flds.map((x) => 'count-selected(${VB_' + x.f.key + '})').join(' + ');
         const all = "concat(" + flds.map((x) => '${VB_' + x.f.key + '}').join(", ' ', ") + ')';
         const mid = [
@@ -418,6 +423,40 @@
           { type: 'calculate', name: 'PartLabel', label: '', calculation: lab, 'bind::esri:fieldType': 'null' },
           { type: 'note', name: 'PartLabelNote', label: '<div dir="rtl"><b>רכיב: ${PartLabel}</b></div>', 'bind::esri:fieldType': 'null' },
           { type: 'note', name: 'PartNotInSign', label: '<font color="red">הרכיב שסומן אינו רשום ברכיבי השלט. ודא שבחרת נכון, או עדכן קודם את רכיבי השלט (תרחיש עדכון).</font>', relevant: "${SignParts_codes} != '' and not(selected(${SignParts_codes}, ${ReportedPartCode}))", 'bind::esri:fieldType': 'null' });
+        if (OPT.visitSyncStatus !== false) { /* מצב השלט / סכנה / מצב רכיב נגזרים מהביקור האחרון (אחרי ביקור ראשון). השדה השמור הופך ל-calculate, והקלט הידני עובר לשדה טופס בלבד *Input שמוצג רק כשאין ביקורים. אין שימוש ב-"." (המאמת מזהה מעגל) */
+          const LV = (f) => 'indexed-repeat(${' + f + '}, ${SignVisits}, count(${SignVisits}))';
+          const hasV = 'count(${SignVisits}) > 0';
+          const conv = (name, vcalc, inputRelevant) => {
+            const i = rows.findIndex((q) => q.name === name); if (i < 0) return;
+            const orig = rows[i], inp = Object.assign({}, orig), hv = { type: 'calculate', name: name + 'V', relevant: hasV, calculation: vcalc, 'bind::esri:fieldType': 'null' };
+            inp.name = name + 'Input'; inp['bind::esri:fieldType'] = 'null'; inp.relevant = inputRelevant; delete inp.calculation;
+            Object.assign(orig, { type: 'calculate', label: '', hint: '', appearance: '', required: '', required_message: '', constraint: '', constraint_message: '', calculation: "if(${" + name + "V} != '', ${" + name + "V}, ${" + name + "Input})" });
+            rows.splice(i, 0, inp, hv);
+          };
+          conv('SignStatus', LV('StatusAtVisit'), 'count(${SignVisits}) = 0');
+          conv('SafetyHazard', LV('SafetyHazardAtVisit'), "${SignStatus} = 'לא תקין' and count(${SignVisits}) = 0");
+          conv('PartStatusCurrent', "if(selected(" + LV('BadAll') + ", ${PartCode}), 'לא תקין', 'תקין')", "pulldata(\"@property\", 'mode') = 'edit' and count(${SignVisits}) = 0");
+          rows.forEach((q) => { if (/_sum$/.test(q.name) && q.calculation) q.calculation = q.calculation.replace(/jr:choice-name\(\$\{(SignStatus|SafetyHazard)\}, '\$\{\1\}'\)/g, '${$1}'); });
+          rep.open.push('סנכרון ביקור (options.visitSyncStatus): אחרי ביקור, מצב השלט והסכנה הבטיחותית נלקחים מהביקור האחרון בחזרה (SignStatus, SafetyHazard הם calculate; הקלט הידני הוא SignStatusInput/SafetyHazardInput, מוצג רק לשלט בלי ביקורים), ומצב כל רכיב (PartStatusCurrent) = לא תקין אם סומן בביקור האחרון, אחרת תקין. לאמת במכשיר: שהביקור החדש הוא האחרון בחזרה, ושחישובים לא רצים בפתיחת רשומה קיימת. לוגיקה עסקית טעונה אישור הלקוח.');
+        }
+        if (OPT.visitLockPast !== false) { /* ביקורים קודמים נעולים לעריכה: שדות הביקור קריאה בלבד כשתאריך הביקור לפני היום. ביקור חדש = + הוספה (תאריך ברירת מחדל היום) */
+          const a = rows.findIndex((q) => q.type === 'begin_repeat' && q.name === 'SignVisits');
+          if (a >= 0) {
+            let dpt = 0;
+            for (let i = a; i < rows.length; i++) {
+              const q = rows[i];
+              if (/^begin_(repeat|group)$/.test(q.type)) { if (i > a && q.name === 'SignPartStatus') q['body::esri:visible'] = "${VisitDate} >= today()"; dpt++; continue; }
+              if (/^end_(repeat|group)$/.test(q.type)) { dpt--; if (dpt === 0) break; continue; }
+              if (dpt === 1 && /^(date|text|select_one|select_multiple)\b/.test(q.type) && q.name !== 'VisitDate') q.readonly = "${VisitDate} < today()";
+              /* ביקור קודם מוצג כתמצית: image maps, סכנה/ברגים והחזרה המקוננת של מצב הרכיבים מוסתרים (body::esri:visible, בלי שינוי נתונים), ושדות חובה לא חוסמים מעבר */
+              const NEWV = "${VisitDate} >= today()";
+              if (q.type !== 'calculate' && !/^end_/.test(q.type) && (/^VB_/.test(q.name) || ['BadNote', 'SafetyHazardAtVisit', 'MissingBolts'].includes(q.name) || dpt >= 2 || (q.type === 'begin_repeat' && q.name === 'SignPartStatus'))) q['body::esri:visible'] = NEWV;
+              if (q.required && q.name !== 'VisitDate') { const r0 = String(q.required).trim(); q.required = (/^(yes|true|true\(\))$/i.test(r0) ? '' : '(' + r0 + ') and ') + NEWV; }
+            }
+            rows[a].hint = 'ביקורים קודמים נעולים לעריכה. להוספת ביקור חדש לחץ על "+ הוספה".';
+          }
+          rep.open.push('נעילת ביקורים קודמים (options.visitLockPast): שדות הביקור הם readonly כשתאריך הביקור לפני היום. ביקור באותו יום עדיין ניתן לעריכה. לא פותר פתיחה אוטומטית של ביקור חדש (Survey123 לא יוצר מופע חדש בעריכה). לאמת במכשיר, כולל image map readonly.');
+        }
         rep.open.push('ביקור image-map (options.visitBadMap): מצב השלט בביקור = לא תקין אוטומטית כשסומן רכיב (StatusAtVisit הוא חישוב, VisitStatusInput נבחר ידנית רק בלי רכיבים לא תקינים). לוגיקה עסקית טעונה אישור הלקוח. SignPartStatus: repeat_count = BadCount (נוצרות שורות רק מהציור); לאמת בשטח שביקורים ישנים בעריכה לא נקטעים. הציור מציג את כל רכיבי הדגם ולא רק את הקיימים בשלט (אזהרה PartNotInSign מבוססת SignParts.PartCode, ורכיבים ישנים בלי קוד יציגו אזהרה). RelatedPartGlobalID לא מתמלא ב-Survey123, הקישור דרך ReportedPartCode.');
       } else rep.open.push('visitBadMap: לא נמצאו StatusAtVisit/SignPartStatus בטופס.');
     }
@@ -444,6 +483,7 @@
     }
     if (TH) rep.open.push('צבעי כותרת וכותרת תחתונה נקבעים בלוח Style ב-Connect (נשמרים ב-.info של הסקר, לא ב-xlsx): כותרת ' + ((TH.header && TH.header.backgroundColor) || '') + ' עם טקסט ' + ((TH.header && TH.header.textColor) || '') + ', כותרת תחתונה ' + ((TH.footer && TH.footer.backgroundColor) || '') + ' עם טקסט ' + ((TH.footer && TH.footer.textColor) || '') + '.');
     rep.open.push("שם מלא של הממפה והמבקר: pulldata(\"@property\", 'userFullName'). בתצוגה המקדימה של Connect עלול להופיע Unknown; לבדוק באפליקציית השטח.");
+    rows.forEach((r) => { if (r.type === 'note' && !r['bind::esri:fieldType']) r['bind::esri:fieldType'] = 'null'; }); /* note לא יוצר שדה בשירות */
     const LNG = ''; /* עמודות טקסט עם שם וקוד שפה, כמו default_language (תיעוד Esri: אותה צורה בכל הגיליון) */
     /* עמודות לפי Advanced Template 3.25 של Survey123 Connect (מרץ 2026): readonly (לא read_only), guidance_hint, fieldAlias, body::esri:visible וכו' */
     const cols = ['type', 'name', 'label', 'hint', 'guidance_hint', 'appearance', 'required', 'required_message', 'readonly', 'default', 'calculation', 'constraint', 'constraint_message', 'relevant', 'choice_filter', 'repeat_count', 'media::audio', 'media::image', 'bind::type', 'bind::esri:fieldType', 'bind::esri:fieldLength', 'bind::esri:fieldAlias', 'body::esri:style', 'bind::esri:parameters', 'parameters', 'body::accept', 'body::esri:visible', 'body::esri:inputMask', 'label::language (xx)', 'hint::language (xx)', 'guidance_hint::language (xx)', 'required_message::language (xx)', 'constraint_message::language (xx)', 'media::audio::language (xx)', 'media::image::language (xx)', 'body::accuracyThreshold', 'bind::esri:warning', 'bind::esri:warning_message', 'bind::saveIncomplete', 'bind::esri:workflow'];

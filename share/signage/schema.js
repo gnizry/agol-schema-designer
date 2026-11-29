@@ -20,21 +20,9 @@ window.SCHEMAS["signage"] = {
       "desc": "יחידה אחראית (שומר מקום עד בירור מול הלקוח)",
       "fieldType": "TEXT",
       "values": [
-        {
-          "code": "יחידה 1",
-          "label": "יחידה 1",
-          "parent": ""
-        },
-        {
-          "code": "יחידה 2",
-          "label": "יחידה 2",
-          "parent": ""
-        },
-        {
-          "code": "יחידה 3",
-          "label": "יחידה 3",
-          "parent": ""
-        }
+        { "code": "יחידה 1", "label": "יחידה 1", "parent": "" },
+        { "code": "יחידה 2", "label": "יחידה 2", "parent": "" },
+        { "code": "יחידה 3", "label": "יחידה 3", "parent": "" }
       ]
     },
     "YesNo": {
@@ -1197,14 +1185,7 @@ window.SCHEMAS["signage"] = {
           "label": "לוח",
           "parent": ""
         },
-        {
-          "code": "כנף",
-          "label": "כנף",
-          "parent": "",
-          "notIn": [
-            "פ-1: שלט כניסה ליער"
-          ]
-        },
+        {"code": "כנף", "label": "כנף", "parent": "", "notIn": ["פ-1: שלט כניסה ליער"]},
         {
           "code": "עמוד",
           "label": "עמוד",
@@ -1315,21 +1296,9 @@ window.SCHEMAS["signage"] = {
       "desc": "ספקי שילוט (שומר מקום להדגמה: ספק 1-3; הרשימה האמיתית טרם נמסרה ומתוחזקת על ידי מנהל המוצר)",
       "fieldType": "TEXT",
       "values": [
-        {
-          "code": "ספק 1",
-          "label": "ספק 1",
-          "parent": ""
-        },
-        {
-          "code": "ספק 2",
-          "label": "ספק 2",
-          "parent": ""
-        },
-        {
-          "code": "ספק 3",
-          "label": "ספק 3",
-          "parent": ""
-        }
+        { "code": "ספק 1", "label": "ספק 1", "parent": "" },
+        { "code": "ספק 2", "label": "ספק 2", "parent": "" },
+        { "code": "ספק 3", "label": "ספק 3", "parent": "" }
       ]
     },
     "Mapper": {
@@ -1351,11 +1320,7 @@ window.SCHEMAS["signage"] = {
       "alias": "שלטי יער",
       "kind": "point",
       "attachments": true,
-      "photos": {
-        "label": "תמונות השלט",
-        "hint": "אפשר לצרף כמה תמונות (נשמרות כקבצים מצורפים לשלט).",
-        "after": "תוכן ומיקום"
-      },
+      "photos": {"label": "תמונות השלט", "hint": "אפשר לצרף כמה תמונות (נשמרות כקבצים מצורפים לשלט).", "after": "תוכן ומיקום"},
       "editorTracking": true,
       "description": "שכבת השלטים — מצב עדכני אחד לכל שלט פיזי. עדכון שלט קיים אינו יוצר רשומה חדשה.",
       "fields": [
@@ -1678,6 +1643,7 @@ window.SCHEMAS["signage"] = {
           "note": "אם המזהה כולל XXXX עם אפסים מובילים — לשקול TEXT. חישוב אוטומטי מהמיקום (נקודה בפוליגון); שם השכבה והשדה בשכבת המקור טרם נמסרו.",
           "calc": "pulldata(\"@layer\", \"getValueAt\", \"attributes.<שדה בשכבת היערות>\", \"<FORESTS_LAYER_URL>\", ${location}, \"\")"
         },
+        
         {
           "category": "כתובת יערנית",
           "name": "RoadName",
@@ -1885,10 +1851,7 @@ window.SCHEMAS["signage"] = {
           "name": "WingNumber",
           "alias": "מספר כנף",
           "autoIncrement": true,
-          "autoIncrementWhen": {
-            "f": "ComponentType",
-            "v": "כנף"
-          },
+          "autoIncrementWhen": {"f": "ComponentType", "v": "כנף"},
           "uniqueInParent": true,
           "constraintMsg": "מספר הכנף כבר קיים בשלט",
           "type": "SHORT",
@@ -1915,26 +1878,7 @@ window.SCHEMAS["signage"] = {
           "visible": "כשהרכיב הוא כנף (או פיקטוגרמה על כנף בפ-6 / פ-7)",
           "open": false,
           "note": "ערך טקסטואלי; הקוד המספרי בשדה DirectionCode.",
-          "rel": {
-            "all": [
-              {
-                "f": "ComponentType",
-                "op": "in",
-                "v": [
-                  "כנף",
-                  "פיקטוגרמה"
-                ]
-              },
-              {
-                "f": "^ModelFamily",
-                "op": "in",
-                "v": [
-                  "פ-6: שלט הכוונה (כנפיים)",
-                  "פ-7: שלט הכוונה קטן לשבילי אופניים / הולכי רגל"
-                ]
-              }
-            ]
-          }
+          "rel": {"all": [{"f": "ComponentType", "op": "in", "v": ["כנף", "פיקטוגרמה"]}, {"f": "^ModelFamily", "op": "in", "v": ["פ-6: שלט הכוונה (כנפיים)", "פ-7: שלט הכוונה קטן לשבילי אופניים / הולכי רגל"]}]}
         },
         {
           "category": "רכיב",
@@ -1948,26 +1892,7 @@ window.SCHEMAS["signage"] = {
           "visible": "כשהרכיב הוא כנף (או פיקטוגרמה על כנף בפ-6 / פ-7)",
           "open": false,
           "note": "ערך טקסטואלי; הקוד בשדה LevelCode.",
-          "rel": {
-            "all": [
-              {
-                "f": "ComponentType",
-                "op": "in",
-                "v": [
-                  "כנף",
-                  "פיקטוגרמה"
-                ]
-              },
-              {
-                "f": "^ModelFamily",
-                "op": "in",
-                "v": [
-                  "פ-6: שלט הכוונה (כנפיים)",
-                  "פ-7: שלט הכוונה קטן לשבילי אופניים / הולכי רגל"
-                ]
-              }
-            ]
-          }
+          "rel": {"all": [{"f": "ComponentType", "op": "in", "v": ["כנף", "פיקטוגרמה"]}, {"f": "^ModelFamily", "op": "in", "v": ["פ-6: שלט הכוונה (כנפיים)", "פ-7: שלט הכוונה קטן לשבילי אופניים / הולכי רגל"]}]}
         },
         {
           "category": "רכיב",
@@ -2182,11 +2107,7 @@ window.SCHEMAS["signage"] = {
           "domain": "YesNo",
           "mode": "רשימה",
           "visible": "רק כשמצב השלט בביקור הוא \"לא תקין\"",
-          "rel": {
-            "f": "StatusAtVisit",
-            "op": "=",
-            "v": "לא תקין"
-          },
+          "rel": {"f": "StatusAtVisit", "op": "=", "v": "לא תקין"},
           "open": false,
           "note": "24/11: תיעוד חסר בורג בביקור (מעקב / פיקוח / טיפול) ברמת הביקור. \"כן\" = חסר בורג אחד או יותר, בלי מיפוי ברגים ברכיבים (CR-007). פירוט, אם צריך, ב\"מה נמצא / מה בוצע\"."
         },
@@ -2431,202 +2352,47 @@ window.SCHEMAS["signage"] = {
     {
       "title": "עדכון שלט מביקורים (Make, החלטה D28)",
       "blocks": [
-        {
-          "t": "p",
-          "text": "מטרה: (1) שלט חדש שנוצר בשכבה Signs מקבל אוטומטית שורת ביקור ראשונה ב-SignVisits. (2) אחרי כל ביקור, מצב השלט הנוכחי (SignStatus, SafetyHazard, FaultNotes) מועתק מהביקור האחרון ל-Signs, גם כשהביקור נוצר ב-Field Maps בלי לפתוח את טופס העריכה של השלט. סיבה: Attribute Rules אינם נתמכים בשכבות מתארחות ב-AGOL, וביטוי מחושב ב-Field Maps אינו כותב לרשומת האב."
-        },
-        {
-          "t": "p",
-          "text": "סטטוס: אפיון לבנייה על ידי רייצ׳ל. טרם נבנה ולא נבדק. עיכוב בין שמירה בשטח לעדכון השלט הוא בדקות (לא נמדד). המסמך המלא: SignageSurvey/Docs/אפיון-תרחישי-Make-לרייצל.md."
-        },
-        {
-          "t": "h3",
-          "text": "תרחישים",
-          "team": true
-        },
-        {
-          "t": "table",
-          "team": true,
-          "head": [
-            "תרחיש",
-            "טריגר",
-            "פעולה"
-          ],
-          "w": [
-            16,
-            34,
-            50
-          ],
-          "rows": [
-            [
-              "A: ביקור ראשון לשלט חדש",
-              "Watch Features על Signs, אירוע Created בלבד",
-              "בדיקה שאין עדיין ביקור לשלט; יצירת שורה ב-SignVisits: ParentGlobalID, VisitDate, VisitType (מעקב, לאישור), VisitorName (MapperName), StatusAtVisit, SafetyHazardAtVisit, VisitSummary מערכי השלט"
-            ],
-            [
-              "B: העתקת הביקור האחרון לשלט",
-              "Watch Features על SignVisits, אירועים Created ו-Updated",
-              "שליפת הביקור האחרון של השלט (לפי VisitDate, ואחריו CreationDate); המשך רק אם זה הביקור שהפעיל את התרחיש; עדכון Signs: SignStatus, SafetyHazard, ו-FaultNotes (מ-VisitSummary רק כשהמצב לא תקין, אחרת ריק)"
-            ]
-          ]
-        },
-        {
-          "t": "h3",
-          "text": "כללים ודרישות",
-          "team": true
-        },
-        {
-          "t": "table",
-          "team": true,
-          "head": [
-            "נושא",
-            "פירוט"
-          ],
-          "w": [
-            22,
-            78
-          ],
-          "rows": [
-            [
-              "דרישות ב-AGOL",
-              "Keep track of changes מופעל ב-Signs וב-SignVisits; משתמש שירות ייעודי עם הרשאת עריכה; מקסימום 10 webhooks לשכבה; חיבור Make פג אחרי 90 יום ללא שימוש"
-            ],
-            [
-              "מניעת לולאות",
-              "A מאזין ל-Signs ליצירה בלבד, B מאזין ל-SignVisits בלבד וכותב ל-Signs. אין טריגר Updated על Signs"
-            ],
-            [
-              "מניעת כפילות",
-              "A בודק לפני יצירה שאין שורת ביקור לשלט. אם Survey123 יוצר שורת ביקור, A חייב להישאר כבוי"
-            ],
-            [
-              "שגיאות",
-              "ניסיון חוזר עד 3 פעמים ואז מייל התראה עם שם התרחיש ומזהי הרשומות; התראה נפרדת על חיבור שפג"
-            ],
-            [
-              "הסבת 8,000 רשומות",
-              "שני התרחישים כבויים בזמן ההסבה; יצירת ביקור ראשון לשלטים שהוסבו טעונה אישור"
-            ],
-            [
-              "גיבוי",
-              "מחברת ArcGIS Notebooks לילית שמשווה כל שלט לביקור האחרון שלו ומתקנת פערים (נכתבת בנפרד)"
-            ],
-            [
-              "תכנון פעולות",
-              "כ-4-6 פעולות לשלט חדש (A) וכ-6-8 לכל ביקור (B); נדרש אימות מול המכסה בתוכנית של קק״ל"
-            ]
-          ]
-        },
-        {
-          "t": "h3",
-          "text": "בדיקות קבלה",
-          "team": true
-        },
-        {
-          "t": "table",
-          "team": true,
-          "head": [
-            "#",
-            "בדיקה",
-            "תוצאה צפויה"
-          ],
-          "w": [
-            5,
-            50,
-            45
-          ],
-          "rows": [
-            [
-              "1",
-              "שלט חדש במצב תקין",
-              "נוצרת שורת ביקור אחת עם אותם ערכים; Signs לא משתנה"
-            ],
-            [
-              "2",
-              "שלט חדש לא תקין עם סיווג ומה נמצא",
-              "הערכים מועתקים לביקור הראשון"
-            ],
-            [
-              "3",
-              "ביקור חדש ב-Field Maps, מצב לא תקין",
-              "SignStatus, SafetyHazard ו-FaultNotes מתעדכנים בשלט בלי פתיחת טופס השלט"
-            ],
-            [
-              "4",
-              "ביקור חדש במצב תקין",
-              "FaultNotes מתרוקן"
-            ],
-            [
-              "5",
-              "הוספת ביקור עם VisitDate ישן",
-              "מצב השלט לא משתנה"
-            ],
-            [
-              "6",
-              "עריכת הביקור האחרון, ואחר כך עריכת ביקור ישן",
-              "הראשונה מעדכנת את השלט, השנייה לא"
-            ],
-            [
-              "7",
-              "הרצה כפולה של A לאותו שלט",
-              "לא נוצרת שורה שנייה"
-            ],
-            [
-              "8",
-              "כשל מדומה בחיבור",
-              "מגיעה התראה במייל"
-            ]
-          ]
-        }
+        { "t": "p", "text": "מטרה: (1) שלט חדש שנוצר בשכבה Signs מקבל אוטומטית שורת ביקור ראשונה ב-SignVisits. (2) אחרי כל ביקור, מצב השלט הנוכחי (SignStatus, SafetyHazard, FaultNotes) מועתק מהביקור האחרון ל-Signs, גם כשהביקור נוצר ב-Field Maps בלי לפתוח את טופס העריכה של השלט. סיבה: Attribute Rules אינם נתמכים בשכבות מתארחות ב-AGOL, וביטוי מחושב ב-Field Maps אינו כותב לרשומת האב." },
+        { "t": "p", "text": "סטטוס: אפיון לבנייה על ידי רייצ׳ל. טרם נבנה ולא נבדק. עיכוב בין שמירה בשטח לעדכון השלט הוא בדקות (לא נמדד). המסמך המלא: SignageSurvey/Docs/אפיון-תרחישי-Make-לרייצל.md." },
+        { "t": "h3", "text": "תרחישים", "team": true },
+        { "t": "table", "team": true, "head": ["תרחיש", "טריגר", "פעולה"], "w": [16, 34, 50], "rows": [
+          ["A: ביקור ראשון לשלט חדש", "Watch Features על Signs, אירוע Created בלבד", "בדיקה שאין עדיין ביקור לשלט; יצירת שורה ב-SignVisits: ParentGlobalID, VisitDate, VisitType (מעקב, לאישור), VisitorName (MapperName), StatusAtVisit, SafetyHazardAtVisit, VisitSummary מערכי השלט"],
+          ["B: העתקת הביקור האחרון לשלט", "Watch Features על SignVisits, אירועים Created ו-Updated", "שליפת הביקור האחרון של השלט (לפי VisitDate, ואחריו CreationDate); המשך רק אם זה הביקור שהפעיל את התרחיש; עדכון Signs: SignStatus, SafetyHazard, ו-FaultNotes (מ-VisitSummary רק כשהמצב לא תקין, אחרת ריק)"]
+        ] },
+        { "t": "h3", "text": "כללים ודרישות", "team": true },
+        { "t": "table", "team": true, "head": ["נושא", "פירוט"], "w": [22, 78], "rows": [
+          ["דרישות ב-AGOL", "Keep track of changes מופעל ב-Signs וב-SignVisits; משתמש שירות ייעודי עם הרשאת עריכה; מקסימום 10 webhooks לשכבה; חיבור Make פג אחרי 90 יום ללא שימוש"],
+          ["מניעת לולאות", "A מאזין ל-Signs ליצירה בלבד, B מאזין ל-SignVisits בלבד וכותב ל-Signs. אין טריגר Updated על Signs"],
+          ["מניעת כפילות", "A בודק לפני יצירה שאין שורת ביקור לשלט. אם Survey123 יוצר שורת ביקור, A חייב להישאר כבוי"],
+          ["שגיאות", "ניסיון חוזר עד 3 פעמים ואז מייל התראה עם שם התרחיש ומזהי הרשומות; התראה נפרדת על חיבור שפג"],
+          ["הסבת 8,000 רשומות", "שני התרחישים כבויים בזמן ההסבה; יצירת ביקור ראשון לשלטים שהוסבו טעונה אישור"],
+          ["גיבוי", "מחברת ArcGIS Notebooks לילית שמשווה כל שלט לביקור האחרון שלו ומתקנת פערים (נכתבת בנפרד)"],
+          ["תכנון פעולות", "כ-4-6 פעולות לשלט חדש (A) וכ-6-8 לכל ביקור (B); נדרש אימות מול המכסה בתוכנית של קק״ל"]
+        ] },
+        { "t": "h3", "text": "בדיקות קבלה", "team": true },
+        { "t": "table", "team": true, "head": ["#", "בדיקה", "תוצאה צפויה"], "w": [5, 50, 45], "rows": [
+          ["1", "שלט חדש במצב תקין", "נוצרת שורת ביקור אחת עם אותם ערכים; Signs לא משתנה"],
+          ["2", "שלט חדש לא תקין עם סיווג ומה נמצא", "הערכים מועתקים לביקור הראשון"],
+          ["3", "ביקור חדש ב-Field Maps, מצב לא תקין", "SignStatus, SafetyHazard ו-FaultNotes מתעדכנים בשלט בלי פתיחת טופס השלט"],
+          ["4", "ביקור חדש במצב תקין", "FaultNotes מתרוקן"],
+          ["5", "הוספת ביקור עם VisitDate ישן", "מצב השלט לא משתנה"],
+          ["6", "עריכת הביקור האחרון, ואחר כך עריכת ביקור ישן", "הראשונה מעדכנת את השלט, השנייה לא"],
+          ["7", "הרצה כפולה של A לאותו שלט", "לא נוצרת שורה שנייה"],
+          ["8", "כשל מדומה בחיבור", "מגיעה התראה במייל"]
+        ] }
       ]
     },
     {
       "title": "סביבת ניהול ב-Experience Builder (D29, טיוטת תכולה)",
       "blocks": [
-        {
-          "t": "p",
-          "text": "קהל: מי שעוקב אחרי הפרויקט, מבצע בקרה (review) ומעדכן נתונים. יכולות נדרשות: צפייה בשלטים לפי יער, אישור תיקונים, הפקת דוחות, ועדכון נתונים."
-        },
-        {
-          "t": "table",
-          "head": [
-            "יכולת",
-            "תיאור",
-            "סטטוס"
-          ],
-          "w": [
-            24,
-            56,
-            20
-          ],
-          "rows": [
-            [
-              "שלטים לפי יער",
-              "מפה וטבלה עם סינון לפי יער, אזור, מצב שלט וסיווג בטיחותי",
-              "טיוטה"
-            ],
-            [
-              "מעקב אחרי הפרויקט",
-              "מדדי התקדמות (כמות שלטים, מצב, סיכון) ורשימת ביקורים לפי שלט",
-              "טיוטה"
-            ],
-            [
-              "אישור תיקונים",
-              "אישור של ביקורי טיפול על ידי בקר",
-              "פתוח: איפה נשמר האישור (שדה ב-SignVisits או טבלה נפרדת) ומי רשאי לאשר"
-            ],
-            [
-              "עדכון נתונים",
-              "עריכת שלט וביקור מתוך הסביבה, בהרשאות לפי תפקיד",
-              "פתוח: אילו שדות ניתנים לעריכה ולמי"
-            ],
-            [
-              "דוחות",
-              "דוח יומי ושבועי, והפקה לפי דרישה (מסומנים בזרימת הנתונים כמתוכננים)",
-              "פתוח: תוכן, תדירות והפצה"
-            ]
-          ]
-        }
+        { "t": "p", "text": "קהל: מי שעוקב אחרי הפרויקט, מבצע בקרה (review) ומעדכן נתונים. יכולות נדרשות: צפייה בשלטים לפי יער, אישור תיקונים, הפקת דוחות, ועדכון נתונים." },
+        { "t": "table", "head": ["יכולת", "תיאור", "סטטוס"], "w": [24, 56, 20], "rows": [
+          ["שלטים לפי יער", "מפה וטבלה עם סינון לפי יער, אזור, מצב שלט וסיווג בטיחותי", "טיוטה"],
+          ["מעקב אחרי הפרויקט", "מדדי התקדמות (כמות שלטים, מצב, סיכון) ורשימת ביקורים לפי שלט", "טיוטה"],
+          ["אישור תיקונים", "אישור של ביקורי טיפול על ידי בקר", "פתוח: איפה נשמר האישור (שדה ב-SignVisits או טבלה נפרדת) ומי רשאי לאשר"],
+          ["עדכון נתונים", "עריכת שלט וביקור מתוך הסביבה, בהרשאות לפי תפקיד", "פתוח: אילו שדות ניתנים לעריכה ולמי"],
+          ["דוחות", "דוח יומי ושבועי, והפקה לפי דרישה (מסומנים בזרימת הנתונים כמתוכננים)", "פתוח: תוכן, תדירות והפצה"]
+        ] }
       ]
     }
   ],
@@ -3708,325 +3474,22 @@ window.SCHEMAS["signage"] = {
         }
       ]
     },
-    "agolItems": [
-      {
-        "id": "legacy",
-        "group": "נתונים",
-        "kind": "ext",
-        "type": "Feature Layer",
-        "title": "שכבת שילוט קיימת (שטוחה)",
-        "role": "מקור להסבה, כ-8,000 שלטים",
-        "status": "exists",
-        "links": [
-          {
-            "to": "nbmig",
-            "label": "מקור להסבה",
-            "status": "open"
-          }
-        ],
-        "pos": [
-          0,
-          0
-        ]
-      },
-      {
-        "id": "forest",
-        "group": "נתונים",
-        "kind": "ext",
-        "type": "Feature Layer",
-        "title": "שכבות יערות ודרכים",
-        "role": "מקור לכתובת יערנית ושם דרך (pulldata). שם השכבה והשדות טרם נמסרו",
-        "status": "open",
-        "links": [
-          {
-            "to": "form",
-            "label": "pulldata (אונליין)",
-            "status": "open"
-          }
-        ],
-        "pos": [
-          3,
-          1
-        ]
-      },
-      {
-        "id": "hosted",
-        "group": "נתונים",
-        "kind": "data",
-        "type": "Hosted Feature Layer + טבלאות",
-        "title": "שילוט (Signs, SignParts, SignVisits)",
-        "role": "מקור האמת. שכבה נקודתית וטבלאות רכיבים וביקורים, מקושרות ב-GlobalID",
-        "status": "planned",
-        "deploy": true,
-        "links": [
-          {
-            "to": "view",
-            "label": "מקור לתצוגה",
-            "status": "open"
-          },
-          {
-            "to": "webhook",
-            "label": "אירועים; Make מעדכן (A, B)",
-            "status": "planned"
-          },
-          {
-            "to": "dash",
-            "label": "נתוני דוחות",
-            "status": "planned"
-          }
-        ],
-        "pos": [
-          1,
-          2
-        ]
-      },
-      {
-        "id": "view",
-        "group": "נתונים",
-        "kind": "data",
-        "type": "Hosted Feature Layer View",
-        "title": "תצוגה לקבלנים (מוצע)",
-        "role": "הגבלת עריכה והסתרת שדות פנימיים לקבלנים. טעון אישור אם נדרש",
-        "status": "open",
-        "links": [
-          {
-            "to": "webmap",
-            "label": "מקור למפה (אם יאושר)",
-            "status": "open"
-          }
-        ],
-        "pos": [
-          1,
-          3
-        ]
-      },
-      {
-        "id": "form",
-        "group": "אפליקציות שטח",
-        "kind": "app",
-        "type": "Survey123 Form",
-        "title": "סקר שילוט",
-        "role": "טופס אחד לכל הרמות, ביקורים ב-mode=edit. נפתח מ-Field Maps",
-        "status": "planned",
-        "links": [
-          {
-            "to": "hosted",
-            "label": "כותב (סנכרון)"
-          }
-        ],
-        "pos": [
-          2,
-          2
-        ]
-      },
-      {
-        "id": "webmap",
-        "group": "אפליקציות שטח",
-        "kind": "app",
-        "type": "Web Map (Field Maps)",
-        "title": "מפת סקר שילוט",
-        "role": "איתור שלטים, פופאפ Arcade, פתיחת הטופס. יווצר אחרי מפה ידנית לדוגמה",
-        "status": "planned",
-        "links": [
-          {
-            "to": "hosted",
-            "label": "מציגה ועורכת",
-            "status": "planned"
-          },
-          {
-            "to": "form",
-            "label": "פותחת טופס",
-            "status": "planned"
-          }
-        ],
-        "pos": [
-          2,
-          3
-        ]
-      },
-      {
-        "id": "office",
-        "group": "אפליקציות משרד",
-        "kind": "app",
-        "type": "Instant App: Manager",
-        "title": "אפליקציית טיוב משרדית (Manager)",
-        "role": "סיווג שלטים מהשכבה הישנה לדגמים החדשים בהסבה: טבלה, מפה, סינון לפי סוג ישן ועריכה מרובה. מוצע (D30), טעון אישור",
-        "status": "open",
-        "links": [
-          {
-            "to": "omap",
-            "label": "מציגה",
-            "status": "open"
-          }
-        ],
-        "pos": [
-          4,
-          1
-        ]
-      },
-      {
-        "id": "omap",
-        "group": "אפליקציות משרד",
-        "kind": "app",
-        "type": "Web Map",
-        "title": "מפת טיוב משרדית (מוצע)",
-        "role": "שכבת Signs עם כל הרשומות כולל הממתינות לטיוב. טפסי עריכה לשדות הסיווג",
-        "status": "open",
-        "links": [
-          {
-            "to": "hosted",
-            "label": "עורכת",
-            "status": "open"
-          }
-        ],
-        "pos": [
-          3,
-          0
-        ]
-      },
-      {
-        "id": "nbmig",
-        "group": "לוגיקה ואוטומציה",
-        "kind": "logic",
-        "type": "ArcGIS Notebook",
-        "title": "מחברת הסבה",
-        "role": "הסבת השכבה הקיימת למבנה הרלציוני. דורשת את רשימת השדות הנוכחית",
-        "status": "open",
-        "links": [
-          {
-            "to": "hosted",
-            "label": "הסבה",
-            "status": "open"
-          }
-        ],
-        "pos": [
-          0,
-          1
-        ]
-      },
-      {
-        "id": "nbnight",
-        "group": "לוגיקה ואוטומציה",
-        "kind": "logic",
-        "type": "ArcGIS Notebook (מתוזמנת)",
-        "title": "מחברת לילית: ביקור אחרון מול Signs",
-        "role": "תיקון פערים והפקת רשימת חריגים, לפי אפיון תרחישי Make",
-        "status": "planned",
-        "links": [
-          {
-            "to": "hosted",
-            "label": "בודקת ומתקנת",
-            "status": "planned"
-          }
-        ],
-        "pos": [
-          1,
-          1
-        ]
-      },
-      {
-        "id": "webhook",
-        "group": "לוגיקה ואוטומציה",
-        "kind": "logic",
-        "type": "Webhook",
-        "title": "Webhooks על Signs ו-SignVisits",
-        "role": "טריגרים ל-Make (Watch Features). עד 10 לשכבה או טבלה",
-        "status": "planned",
-        "links": [],
-        "pos": [
-          0,
-          3
-        ]
-      },
-      {
-        "id": "dash",
-        "group": "דוחות",
-        "kind": "report",
-        "type": "Dashboard",
-        "title": "דשבורד שילוט",
-        "role": "כמות לפי דגם, לא תקין, לפירוק, כיסוי, סכנה בטיחותית. יוגדר באפיון",
-        "status": "planned",
-        "links": [],
-        "pos": [
-          0,
-          2
-        ]
-      },
-      {
-        "id": "groups",
-        "group": "הרשאות",
-        "kind": "actor",
-        "type": "Groups",
-        "title": "קבוצות: קבלנים, רכזים, הנהלה (מוצע)",
-        "role": "שיתוף השכבה, המפה והטופס לפי תפקיד. טעון אישור",
-        "status": "open",
-        "links": [
-          {
-            "to": "webmap",
-            "label": "משתפת",
-            "status": "open"
-          },
-          {
-            "to": "form",
-            "label": "משתפת",
-            "status": "open"
-          },
-          {
-            "to": "office",
-            "label": "משתפת",
-            "status": "open"
-          }
-        ],
-        "pos": [
-          3,
-          2
-        ]
-      },
-      {
-        "id": "mw",
-        "group": "הרשאות",
-        "kind": "actor",
-        "type": "משתמשים",
-        "title": "קבלנים: Mobile Worker",
-        "role": "כ-10 משתמשים חיצוניים",
-        "status": "exists",
-        "links": [
-          {
-            "to": "groups",
-            "label": "חברים בקבוצה",
-            "status": "open"
-          }
-        ],
-        "pos": [
-          3,
-          4
-        ]
-      },
-      {
-        "id": "officeusers",
-        "group": "הרשאות",
-        "kind": "actor",
-        "type": "משתמשים",
-        "title": "צוות הטיוב של הלקוח (משרד)",
-        "role": "משתמשים עם הרשאת עריכה לשכבה. סוג רישיון וקבוצה טרם הוגדרו",
-        "status": "open",
-        "links": [
-          {
-            "to": "groups",
-            "label": "חברים בקבוצה",
-            "status": "open"
-          },
-          {
-            "to": "office",
-            "label": "מטייבים",
-            "status": "open"
-          }
-        ],
-        "pos": [
-          4,
-          2
-        ]
-      }
+  "agolItems": [
+      {"id": "legacy", "group": "נתונים", "kind": "ext", "type": "Feature Layer", "title": "שכבת שילוט קיימת (שטוחה)", "role": "מקור להסבה, כ-8,000 שלטים", "status": "exists", "links": [{"to": "nbmig", "label": "מקור להסבה", "status": "open"}], "pos": [0, 0]},
+      {"id": "forest", "group": "נתונים", "kind": "ext", "type": "Feature Layer", "title": "שכבות יערות ודרכים", "role": "מקור לכתובת יערנית ושם דרך (pulldata). שם השכבה והשדות טרם נמסרו", "status": "open", "links": [{"to": "form", "label": "pulldata (אונליין)", "status": "open"}], "pos": [3, 1]},
+      {"id": "hosted", "group": "נתונים", "kind": "data", "type": "Hosted Feature Layer + טבלאות", "title": "שילוט (Signs, SignParts, SignVisits)", "role": "מקור האמת. שכבה נקודתית וטבלאות רכיבים וביקורים, מקושרות ב-GlobalID", "status": "planned", "deploy": true, "links": [{"to": "view", "label": "מקור לתצוגה", "status": "open"}, {"to": "webhook", "label": "אירועים; Make מעדכן (A, B)", "status": "planned"}, {"to": "dash", "label": "נתוני דוחות", "status": "planned"}], "pos": [1, 2]},
+      {"id": "view", "group": "נתונים", "kind": "data", "type": "Hosted Feature Layer View", "title": "תצוגה לקבלנים (מוצע)", "role": "הגבלת עריכה והסתרת שדות פנימיים לקבלנים. טעון אישור אם נדרש", "status": "open", "links": [{"to": "webmap", "label": "מקור למפה (אם יאושר)", "status": "open"}], "pos": [1, 3]},
+      {"id": "form", "group": "אפליקציות שטח", "kind": "app", "type": "Survey123 Form", "title": "סקר שילוט", "role": "טופס אחד לכל הרמות, ביקורים ב-mode=edit. נפתח מ-Field Maps", "status": "planned", "links": [{"to": "hosted", "label": "כותב (סנכרון)"}], "pos": [2, 2]},
+      {"id": "webmap", "group": "אפליקציות שטח", "kind": "app", "type": "Web Map (Field Maps)", "title": "מפת סקר שילוט", "role": "איתור שלטים, פופאפ Arcade, פתיחת הטופס. יווצר אחרי מפה ידנית לדוגמה", "status": "planned", "links": [{"to": "hosted", "label": "מציגה ועורכת", "status": "planned"}, {"to": "form", "label": "פותחת טופס", "status": "planned"}], "pos": [2, 3]},
+      {"id": "office", "group": "אפליקציות משרד", "kind": "app", "type": "Instant App: Manager", "title": "אפליקציית טיוב משרדית (Manager)", "role": "סיווג שלטים מהשכבה הישנה לדגמים החדשים בהסבה: טבלה, מפה, סינון לפי סוג ישן ועריכה מרובה. מוצע (D30), טעון אישור", "status": "open", "links": [{"to": "omap", "label": "מציגה", "status": "open"}], "pos": [4, 1]},
+      {"id": "omap", "group": "אפליקציות משרד", "kind": "app", "type": "Web Map", "title": "מפת טיוב משרדית (מוצע)", "role": "שכבת Signs עם כל הרשומות כולל הממתינות לטיוב. טפסי עריכה לשדות הסיווג", "status": "open", "links": [{"to": "hosted", "label": "עורכת", "status": "open"}], "pos": [3, 0]},
+      {"id": "nbmig", "group": "לוגיקה ואוטומציה", "kind": "logic", "type": "ArcGIS Notebook", "title": "מחברת הסבה", "role": "הסבת השכבה הקיימת למבנה הרלציוני. דורשת את רשימת השדות הנוכחית", "status": "open", "links": [{"to": "hosted", "label": "הסבה", "status": "open"}], "pos": [0, 1]},
+      {"id": "nbnight", "group": "לוגיקה ואוטומציה", "kind": "logic", "type": "ArcGIS Notebook (מתוזמנת)", "title": "מחברת לילית: ביקור אחרון מול Signs", "role": "תיקון פערים והפקת רשימת חריגים, לפי אפיון תרחישי Make", "status": "planned", "links": [{"to": "hosted", "label": "בודקת ומתקנת", "status": "planned"}], "pos": [1, 1]},
+      {"id": "webhook", "group": "לוגיקה ואוטומציה", "kind": "logic", "type": "Webhook", "title": "Webhooks על Signs ו-SignVisits", "role": "טריגרים ל-Make (Watch Features). עד 10 לשכבה או טבלה", "status": "planned", "links": [], "pos": [0, 3]},
+      {"id": "dash", "group": "דוחות", "kind": "report", "type": "Dashboard", "title": "דשבורד שילוט", "role": "כמות לפי דגם, לא תקין, לפירוק, כיסוי, סכנה בטיחותית. יוגדר באפיון", "status": "planned", "links": [], "pos": [0, 2]},
+      {"id": "groups", "group": "הרשאות", "kind": "actor", "type": "Groups", "title": "קבוצות: קבלנים, רכזים, הנהלה (מוצע)", "role": "שיתוף השכבה, המפה והטופס לפי תפקיד. טעון אישור", "status": "open", "links": [{"to": "webmap", "label": "משתפת", "status": "open"}, {"to": "form", "label": "משתפת", "status": "open"}, {"to": "office", "label": "משתפת", "status": "open"}], "pos": [3, 2]},
+      {"id": "mw", "group": "הרשאות", "kind": "actor", "type": "משתמשים", "title": "קבלנים: Mobile Worker", "role": "כ-10 משתמשים חיצוניים", "status": "exists", "links": [{"to": "groups", "label": "חברים בקבוצה", "status": "open"}], "pos": [3, 4]},
+      {"id": "officeusers", "group": "הרשאות", "kind": "actor", "type": "משתמשים", "title": "צוות הטיוב של הלקוח (משרד)", "role": "משתמשים עם הרשאת עריכה לשכבה. סוג רישיון וקבוצה טרם הוגדרו", "status": "open", "links": [{"to": "groups", "label": "חברים בקבוצה", "status": "open"}, {"to": "office", "label": "מטייבים", "status": "open"}], "pos": [4, 2]}
     ],
     "flows": [
       {
@@ -5071,1189 +4534,78 @@ window.SCHEMAS["signage"] = {
     "idField": "SignID",
     "statusField": "SignStatus",
     "titlePrefix": "שלט",
-    "colors": {
-      "תקין": "#35AC46",
-      "לא תקין": "#D83020",
-      "מתוכנן": "#9E559C",
-      "לפירוק": "#E8912E"
-    },
+    "colors": { "תקין": "#35AC46", "לא תקין": "#D83020", "מתוכנן": "#9E559C", "לפירוק": "#E8912E" },
     "survey123": {
       "forestLayer": {
         "url": "https://kklrgm.kkl.org.il/kklags/rest/services/allLayersForAgol_b/FeatureServer/11",
         "itemId": "ecf32ed7ed244c98829be547c38c44fe",
         "_note": "שכבת עומדי יער מתעדכנים. fields: שם שדה בסכמה -> שם שדה בשכבה (למפות אחרי בדיקת שדות השכבה). שדה ללא מיפוי נוצר ריק.",
-        "fields": {
-          "DistrictName": "MerhavName",
-          "RegionName": "EzorName",
-          "GushName": "GushName",
-          "ForestName": "ForestName",
-          "ForestNumber": "FOR_NO"
-        }
+        "fields": {"DistrictName":"MerhavName","RegionName":"EzorName","GushName":"GushName","ForestName":"ForestName","ForestNumber":"FOR_NO"}
       },
       "options": {
-        "visitsEditOnly": true,
-        "visitBadMap": true,
-        "scenarios": true,
-        "groupRelevant": {
-          "החלפה והצבה": "{EDIT} or ${ReplacedToNewTheory} = 'כן'"
-        },
-        "excludeMode": "filter",
-        "locationLabel": "מיקום שלט",
-        "instanceFields": [
-          "ForestName",
-          "SignModel",
-          "SignStatus"
-        ],
-        "defaultLanguage": "Hebrew (he)",
-        "legend": false,
-        "addressCard": {
-          "fields": [
-            "DistrictName",
-            "RegionName",
-            "GushName",
-            "ForestName",
-            "ForestNumber",
-            "RoadName",
-            "RoadType"
-          ]
-        },
-        "collapsedRepeats": [
-          "SignVisits"
-        ],
-        "minimalRepeats": [
-          "SignVisits",
-          "SignPartStatus"
-        ],
+        "visitsEditOnly": true, "visitBadMap": true, "editRepeats": ["SignParts"], "visitLockPast": false, "scenarios": true, "groupRelevant": {"החלפה והצבה": "{EDIT} or ${ReplacedToNewTheory} = 'כן'"}, "excludeMode": "filter", "locationLabel": "מיקום שלט", "instanceFields": ["ForestName","SignModel","SignStatus"], "defaultLanguage": "Hebrew (he)", "legend": false, "addressCard": {"fields": ["DistrictName","RegionName","GushName","ForestName","ForestNumber","RoadName","RoadType"]},
+        "collapsedRepeats": ["SignVisits"],
+        "minimalRepeats": ["SignVisits", "SignPartStatus"],
         "summaryTables": {
-          "SignParts": {
-            "title": "רכיבים שנרשמו בשלט זה",
-            "cols": [
-              {
-                "f": "ComponentType",
-                "l": "רכיב"
-              },
-              {
-                "f": "WingNumber",
-                "l": "מס׳ כנף"
-              },
-              {
-                "f": "Direction",
-                "l": "כיוון"
-              },
-              {
-                "f": "Level",
-                "l": "רמה"
-              }
-            ]
-          },
-          "SignVisits": {
-            "title": "ביקורים שנרשמו בשלט זה",
-            "cols": [
-              {
-                "f": "VisitDate",
-                "l": "תאריך",
-                "date": true
-              },
-              {
-                "f": "VisitType",
-                "l": "סוג ביקור"
-              },
-              {
-                "f": "StatusAtVisit",
-                "l": "מצב השלט"
-              }
-            ]
-          }
+          "SignParts": { "title": "רכיבים שנרשמו בשלט זה", "cols": [ { "f": "ComponentType", "l": "רכיב" }, { "f": "WingNumber", "l": "מס׳ כנף" }, { "f": "Direction", "l": "כיוון" }, { "f": "Level", "l": "רמה" } ] },
+          "SignVisits": { "title": "ביקורים שנרשמו בשלט זה", "cols": [ { "f": "VisitDate", "l": "תאריך", "date": true }, { "f": "VisitType", "l": "סוג ביקור" }, { "f": "StatusAtVisit", "l": "מצב השלט" } ] }
         },
-        "duplicateWarnings": [
-          {
-            "repeat": "SignParts",
-            "field": "WingNumber",
-            "msg": "שים לב, מספר כנף אחד לפחות נרשם יותר מפעם אחת!"
-          }
-        ],
+        "duplicateWarnings": [ { "repeat": "SignParts", "field": "WingNumber", "msg": "שים לב, מספר כנף אחד לפחות נרשם יותר מפעם אחת!" }, { "repeat": "SignParts", "field": "PartCode", "msg": "שים לב, רכיב זה כבר רשום בשלט. מחק את השורה הכפולה." } ],
         "_noteSummaries": "כותרות קבוצות עם תקציר: groupSummaries לפי שם קבוצה (שדות לתקציר; before = חיתוך עד התו; max = אורך מקסימלי), repeatSummaries לחזרות (join = שדה שמחוברים ערכיו). הקבוצה נשארת מקופלת והתקציר מופיע בכותרת.",
-        "groupSummaries": {
-          "כתובת יערנית": [
-            {
-              "f": "ForestName"
-            },
-            {
-              "f": "RoadName"
-            }
-          ],
-          "זיהוי": [
-            {
-              "f": "SignID"
-            },
-            {
-              "f": "MapperName"
-            }
-          ],
-          "סיווג": [
-            {
-              "f": "ModelFamily",
-              "before": ":"
-            },
-            {
-              "f": "ModelCode"
-            }
-          ],
-          "מצב": [
-            {
-              "f": "SignStatus"
-            },
-            {
-              "f": "SafetyHazard"
-            }
-          ],
-          "תוכן ומיקום": [
-            {
-              "f": "SignContentText",
-              "max": 28
-            }
-          ],
-          "החלפה והצבה": [
-            {
-              "f": "PlacementDate"
-            }
-          ]
-        },
-        "repeatSummaries": {
-          "SignParts": {
-            "join": "ComponentType",
-            "label": [
-              "ComponentType",
-              "Level",
-              "Direction"
-            ],
-            "max": 40
-          },
-          "SignVisits": {
-            "join": "VisitType",
-            "max": 30
-          }
-        },
-        "bigImage": {
-          "field": "SignModel",
-          "parentField": "ModelFamily"
-        },
+        "groupSummaries": {"כתובת יערנית": [{"f": "ForestName"}, {"f": "RoadName"}], "זיהוי": [{"f": "SignID"}, {"f": "MapperName"}], "סיווג": [{"f": "ModelFamily", "before": ":"}, {"f": "ModelCode"}], "מצב": [{"f": "SignStatus"}, {"f": "SafetyHazard"}], "תוכן ומיקום": [{"f": "SignContentText", "max": 28}], "החלפה והצבה": [{"f": "PlacementDate"}]},
+        "repeatSummaries": {"SignParts": {"join": "ComponentType", "label": ["ComponentType", "Level", "Direction"], "max": 40}, "SignVisits": {"join": "VisitType", "max": 30}},
+        "bigImage": {"field": "SignModel", "parentField": "ModelFamily"},
         "_noteImageMaps": "בחירת רכיבי השלט בציור SVG (appearance=image-map) לדגמים שמבנה הרכיבים שלהם מופיע בספר השילוט. ה-id של כל צורה בציור = שם הבחירה. הציורים (kkl/media/imagemaps) נוצרים על ידי kkl/pilot/imagemaps/gen_imagemaps.py. טיוטה: סכמות לפי הספר, ממתין לקטלוג הרכיבים של הלקוח (D1/D16). כל הדגמים כוללים ציור (24/11); שדה \"כמות רכיבים נוספים\" הוסר לבקשת אבי קיי, ומספר שורות הרכיבים נקבע רק לפי הסימון בציור.",
         "imageMaps": [
-          {
-            "model": "P5.1",
-            "svg": "im-P5_1.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              },
-              {
-                "id": "ACC_TL",
-                "label": "חבק עליון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_TR",
-                "label": "חבק עליון, עמוד ימני",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BL",
-                "label": "חבק תחתון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BR",
-                "label": "חבק תחתון, עמוד ימני",
-                "type": "אביזר"
-              }
-            ]
-          },
-          {
-            "model": "P5.2",
-            "svg": "im-P5_2.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              },
-              {
-                "id": "ACC_TL",
-                "label": "חבק עליון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_TR",
-                "label": "חבק עליון, עמוד ימני",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BL",
-                "label": "חבק תחתון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BR",
-                "label": "חבק תחתון, עמוד ימני",
-                "type": "אביזר"
-              }
-            ]
-          },
-          {
-            "model": "P5.3",
-            "svg": "im-P5_3.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              },
-              {
-                "id": "ACC_TL",
-                "label": "חבק עליון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_TR",
-                "label": "חבק עליון, עמוד ימני",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BL",
-                "label": "חבק תחתון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BR",
-                "label": "חבק תחתון, עמוד ימני",
-                "type": "אביזר"
-              }
-            ]
-          },
-          {
-            "model": "P5.4",
-            "svg": "im-P5_4.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              },
-              {
-                "id": "ACC_T",
-                "label": "חבק עליון (מתחת ללוח)",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_B",
-                "label": "חבק תחתון",
-                "type": "אביזר"
-              }
-            ]
-          },
-          {
-            "model": "P5.5",
-            "svg": "im-P5_5.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              },
-              {
-                "id": "ACC_T",
-                "label": "חבק עליון (מתחת ללוח)",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_B",
-                "label": "חבק תחתון",
-                "type": "אביזר"
-              }
-            ]
-          },
-          {
-            "model": "P6",
-            "svg": "im-P6.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד",
-                "type": "עמוד"
-              }
-            ],
-            "wings": {
-              "levels": [
-                {
-                  "id": "A",
-                  "label": "א׳"
-                },
-                {
-                  "id": "B",
-                  "label": "ב׳"
-                },
-                {
-                  "id": "C",
-                  "label": "ג׳"
-                }
-              ],
-              "dirs": [
-                {
-                  "id": "N",
-                  "label": "צפון"
-                },
-                {
-                  "id": "NE",
-                  "label": "צפון־מזרח"
-                },
-                {
-                  "id": "E",
-                  "label": "מזרח"
-                },
-                {
-                  "id": "SE",
-                  "label": "דרום־מזרח"
-                },
-                {
-                  "id": "S",
-                  "label": "דרום"
-                },
-                {
-                  "id": "SW",
-                  "label": "דרום־מערב"
-                },
-                {
-                  "id": "W",
-                  "label": "מערב"
-                },
-                {
-                  "id": "NW",
-                  "label": "צפון־מערב"
-                }
-              ],
-              "pics": 4,
-              "split": true
-            }
-          },
-          {
-            "model": "P7",
-            "svg": "im-P7.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד",
-                "type": "עמוד"
-              }
-            ],
-            "wings": {
-              "levels": [
-                {
-                  "id": "A",
-                  "label": "א׳"
-                },
-                {
-                  "id": "B",
-                  "label": "ב׳"
-                },
-                {
-                  "id": "C",
-                  "label": "ג׳"
-                }
-              ],
-              "dirs": [
-                {
-                  "id": "N",
-                  "label": "צפון"
-                },
-                {
-                  "id": "NE",
-                  "label": "צפון־מזרח"
-                },
-                {
-                  "id": "E",
-                  "label": "מזרח"
-                },
-                {
-                  "id": "SE",
-                  "label": "דרום־מזרח"
-                },
-                {
-                  "id": "S",
-                  "label": "דרום"
-                },
-                {
-                  "id": "SW",
-                  "label": "דרום־מערב"
-                },
-                {
-                  "id": "W",
-                  "label": "מערב"
-                },
-                {
-                  "id": "NW",
-                  "label": "צפון־מערב"
-                }
-              ],
-              "pics": 2,
-              "split": true
-            }
-          },
-          {
-            "model": "P8",
-            "svg": "im-P8.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח. 6 משבצות פיקטוגרמה לכל צד (הערכה לפי תמונת הדגם)",
-            "layout": "stack",
-            "slots": 6,
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד",
-                "type": "עמוד"
-              },
-              {
-                "id": "PIC_A_1",
-                "label": "צד א׳ · פיקטוגרמה 1",
-                "type": "פיקטוגרמה",
-                "side": "א׳"
-              },
-              {
-                "id": "PIC_A_2",
-                "label": "צד א׳ · פיקטוגרמה 2",
-                "type": "פיקטוגרמה",
-                "side": "א׳"
-              },
-              {
-                "id": "PIC_A_3",
-                "label": "צד א׳ · פיקטוגרמה 3",
-                "type": "פיקטוגרמה",
-                "side": "א׳"
-              },
-              {
-                "id": "PIC_A_4",
-                "label": "צד א׳ · פיקטוגרמה 4",
-                "type": "פיקטוגרמה",
-                "side": "א׳"
-              },
-              {
-                "id": "PIC_A_5",
-                "label": "צד א׳ · פיקטוגרמה 5",
-                "type": "פיקטוגרמה",
-                "side": "א׳"
-              },
-              {
-                "id": "PIC_A_6",
-                "label": "צד א׳ · פיקטוגרמה 6",
-                "type": "פיקטוגרמה",
-                "side": "א׳"
-              },
-              {
-                "id": "PIC_B_1",
-                "label": "צד ב׳ · פיקטוגרמה 1",
-                "type": "פיקטוגרמה",
-                "side": "ב׳"
-              },
-              {
-                "id": "PIC_B_2",
-                "label": "צד ב׳ · פיקטוגרמה 2",
-                "type": "פיקטוגרמה",
-                "side": "ב׳"
-              },
-              {
-                "id": "PIC_B_3",
-                "label": "צד ב׳ · פיקטוגרמה 3",
-                "type": "פיקטוגרמה",
-                "side": "ב׳"
-              },
-              {
-                "id": "PIC_B_4",
-                "label": "צד ב׳ · פיקטוגרמה 4",
-                "type": "פיקטוגרמה",
-                "side": "ב׳"
-              },
-              {
-                "id": "PIC_B_5",
-                "label": "צד ב׳ · פיקטוגרמה 5",
-                "type": "פיקטוגרמה",
-                "side": "ב׳"
-              },
-              {
-                "id": "PIC_B_6",
-                "label": "צד ב׳ · פיקטוגרמה 6",
-                "type": "פיקטוגרמה",
-                "side": "ב׳"
-              }
-            ]
-          },
-          {
-            "model": "P10",
-            "svg": "im-P10.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              },
-              {
-                "id": "ACC_T",
-                "label": "חבק עליון (מתחת ללוח)",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_B",
-                "label": "חבק תחתון",
-                "type": "אביזר"
-              }
-            ]
-          },
-          {
-            "model": "P11",
-            "svg": "im-P11.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              },
-              {
-                "id": "ACC_T",
-                "label": "חבק עליון (מתחת ללוח)",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_B",
-                "label": "חבק תחתון",
-                "type": "אביזר"
-              }
-            ]
-          },
-          {
-            "model": "P12",
-            "svg": "im-P12.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P13.1",
-            "svg": "im-P13_1.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              },
-              {
-                "id": "ACC_TL",
-                "label": "חבק עליון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_TR",
-                "label": "חבק עליון, עמוד ימני",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BL",
-                "label": "חבק תחתון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BR",
-                "label": "חבק תחתון, עמוד ימני",
-                "type": "אביזר"
-              }
-            ]
-          },
-          {
-            "model": "P13.2",
-            "svg": "im-P13_2.svg",
-            "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              },
-              {
-                "id": "ACC_T",
-                "label": "חבק עליון (מתחת ללוח)",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_B",
-                "label": "חבק תחתון",
-                "type": "אביזר"
-              }
-            ]
-          },
-          {
-            "model": "P1",
-            "svg": "im-P1.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "boardPos": "bottom",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_3",
-                "label": "עמוד 3",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח שם היער",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P2",
-            "svg": "im-P2.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "arrange": "h",
-            "parts": [
-              {
-                "id": "BOARD_1",
-                "label": "לוח 1",
-                "type": "לוח"
-              },
-              {
-                "id": "BOARD_2",
-                "label": "לוח 2",
-                "type": "לוח"
-              },
-              {
-                "id": "BOARD_3",
-                "label": "לוח 3",
-                "type": "לוח"
-              },
-              {
-                "id": "BOARD_4",
-                "label": "לוח 4",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P3.1",
-            "svg": "im-P3_1.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P3.2",
-            "svg": "im-P3_2.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P3.3",
-            "svg": "im-P3_3.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "arrange": "h",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_3",
-                "label": "עמוד 3",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_4",
-                "label": "עמוד 4",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח 1",
-                "type": "לוח"
-              },
-              {
-                "id": "BOARD_2",
-                "label": "לוח 2",
-                "type": "לוח"
-              },
-              {
-                "id": "BOARD_3",
-                "label": "לוח 3",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P3.4",
-            "svg": "im-P3_4.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "arrange": "v",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח 1",
-                "type": "לוח"
-              },
-              {
-                "id": "BOARD_2",
-                "label": "לוח 2",
-                "type": "לוח"
-              },
-              {
-                "id": "ACC_TL",
-                "label": "חבק עליון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_TR",
-                "label": "חבק עליון, עמוד ימני",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BL",
-                "label": "חבק תחתון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BR",
-                "label": "חבק תחתון, עמוד ימני",
-                "type": "אביזר"
-              }
-            ]
-          },
-          {
-            "model": "P3.5",
-            "svg": "im-P3_5.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "arrange": "v",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח עליון",
-                "type": "לוח"
-              },
-              {
-                "id": "BOARD_2",
-                "label": "לוח תחתון",
-                "type": "לוח"
-              },
-              {
-                "id": "ACC_TL",
-                "label": "חבק עליון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_TR",
-                "label": "חבק עליון, עמוד ימני",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BL",
-                "label": "חבק תחתון, עמוד שמאלי",
-                "type": "אביזר"
-              },
-              {
-                "id": "ACC_BR",
-                "label": "חבק תחתון, עמוד ימני",
-                "type": "אביזר"
-              }
-            ]
-          },
-          {
-            "model": "P4.1-DUP",
-            "svg": "im-P4_1-DUP.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "arrange": "v",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח כותרת",
-                "type": "לוח"
-              },
-              {
-                "id": "BOARD_2",
-                "label": "באנר 1",
-                "type": "לוח"
-              },
-              {
-                "id": "BOARD_3",
-                "label": "באנר 2",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P4.1",
-            "svg": "im-P4_1.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "arrange": "v",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח כותרת",
-                "type": "לוח"
-              },
-              {
-                "id": "BOARD_2",
-                "label": "באנר",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P5.6",
-            "svg": "im-P5_6.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח (נטוי)",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P9",
-            "svg": "im-P9.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "BOARD_1",
-                "label": "לוח (על הסלע)",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P14.1",
-            "svg": "im-P14_1.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "POLE_1",
-                "label": "עמוד 1",
-                "type": "עמוד"
-              },
-              {
-                "id": "POLE_2",
-                "label": "עמוד 2",
-                "type": "עמוד"
-              },
-              {
-                "id": "BOARD_1",
-                "label": "לוח",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P14.2",
-            "svg": "im-P14_2.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "parts": [
-              {
-                "id": "BOARD_1",
-                "label": "מודעה / לוח",
-                "type": "לוח"
-              }
-            ]
-          },
-          {
-            "model": "P14.3",
-            "svg": "im-P14_3.svg",
-            "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח",
-            "arrange": "h",
-            "parts": [
-              {
-                "id": "BOARD_1",
-                "label": "לוח צד א׳",
-                "type": "לוח"
-              },
-              {
-                "id": "BOARD_2",
-                "label": "לוח צד ב׳",
-                "type": "לוח"
-              }
-            ]
-          }
+          {"model": "P5.1", "svg": "im-P5_1.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}, {"id": "ACC_TL", "label": "חבק עליון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_TR", "label": "חבק עליון, עמוד ימני", "type": "אביזר"}, {"id": "ACC_BL", "label": "חבק תחתון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_BR", "label": "חבק תחתון, עמוד ימני", "type": "אביזר"}]},
+          {"model": "P5.2", "svg": "im-P5_2.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}, {"id": "ACC_TL", "label": "חבק עליון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_TR", "label": "חבק עליון, עמוד ימני", "type": "אביזר"}, {"id": "ACC_BL", "label": "חבק תחתון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_BR", "label": "חבק תחתון, עמוד ימני", "type": "אביזר"}]},
+          {"model": "P5.3", "svg": "im-P5_3.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}, {"id": "ACC_TL", "label": "חבק עליון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_TR", "label": "חבק עליון, עמוד ימני", "type": "אביזר"}, {"id": "ACC_BL", "label": "חבק תחתון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_BR", "label": "חבק תחתון, עמוד ימני", "type": "אביזר"}]},
+          {"model": "P5.4", "svg": "im-P5_4.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}, {"id": "ACC_T", "label": "חבק עליון (מתחת ללוח)", "type": "אביזר"}, {"id": "ACC_B", "label": "חבק תחתון", "type": "אביזר"}]},
+          {"model": "P5.5", "svg": "im-P5_5.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}, {"id": "ACC_T", "label": "חבק עליון (מתחת ללוח)", "type": "אביזר"}, {"id": "ACC_B", "label": "חבק תחתון", "type": "אביזר"}]},
+          {"model": "P6", "svg": "im-P6.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד", "type": "עמוד"}], "wings": {"levels": [{"id": "A", "label": "א׳"}, {"id": "B", "label": "ב׳"}, {"id": "C", "label": "ג׳"}], "dirs": [{"id": "N", "label": "צפון"}, {"id": "NE", "label": "צפון־מזרח"}, {"id": "E", "label": "מזרח"}, {"id": "SE", "label": "דרום־מזרח"}, {"id": "S", "label": "דרום"}, {"id": "SW", "label": "דרום־מערב"}, {"id": "W", "label": "מערב"}, {"id": "NW", "label": "צפון־מערב"}], "pics": 4, "split": true}},
+          {"model": "P7", "svg": "im-P7.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד", "type": "עמוד"}], "wings": {"levels": [{"id": "A", "label": "א׳"}, {"id": "B", "label": "ב׳"}, {"id": "C", "label": "ג׳"}], "dirs": [{"id": "N", "label": "צפון"}, {"id": "NE", "label": "צפון־מזרח"}, {"id": "E", "label": "מזרח"}, {"id": "SE", "label": "דרום־מזרח"}, {"id": "S", "label": "דרום"}, {"id": "SW", "label": "דרום־מערב"}, {"id": "W", "label": "מערב"}, {"id": "NW", "label": "צפון־מערב"}], "pics": 2, "split": true}},
+          {"model": "P8", "svg": "im-P8.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח. 6 משבצות פיקטוגרמה לכל צד (הערכה לפי תמונת הדגם)", "layout": "stack", "slots": 6, "parts": [{"id": "POLE_1", "label": "עמוד", "type": "עמוד"}, {"id": "PIC_A_1", "label": "צד א׳ · פיקטוגרמה 1", "type": "פיקטוגרמה", "side": "א׳"}, {"id": "PIC_A_2", "label": "צד א׳ · פיקטוגרמה 2", "type": "פיקטוגרמה", "side": "א׳"}, {"id": "PIC_A_3", "label": "צד א׳ · פיקטוגרמה 3", "type": "פיקטוגרמה", "side": "א׳"}, {"id": "PIC_A_4", "label": "צד א׳ · פיקטוגרמה 4", "type": "פיקטוגרמה", "side": "א׳"}, {"id": "PIC_A_5", "label": "צד א׳ · פיקטוגרמה 5", "type": "פיקטוגרמה", "side": "א׳"}, {"id": "PIC_A_6", "label": "צד א׳ · פיקטוגרמה 6", "type": "פיקטוגרמה", "side": "א׳"}, {"id": "PIC_B_1", "label": "צד ב׳ · פיקטוגרמה 1", "type": "פיקטוגרמה", "side": "ב׳"}, {"id": "PIC_B_2", "label": "צד ב׳ · פיקטוגרמה 2", "type": "פיקטוגרמה", "side": "ב׳"}, {"id": "PIC_B_3", "label": "צד ב׳ · פיקטוגרמה 3", "type": "פיקטוגרמה", "side": "ב׳"}, {"id": "PIC_B_4", "label": "צד ב׳ · פיקטוגרמה 4", "type": "פיקטוגרמה", "side": "ב׳"}, {"id": "PIC_B_5", "label": "צד ב׳ · פיקטוגרמה 5", "type": "פיקטוגרמה", "side": "ב׳"}, {"id": "PIC_B_6", "label": "צד ב׳ · פיקטוגרמה 6", "type": "פיקטוגרמה", "side": "ב׳"}]},
+          {"model": "P10", "svg": "im-P10.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}, {"id": "ACC_T", "label": "חבק עליון (מתחת ללוח)", "type": "אביזר"}, {"id": "ACC_B", "label": "חבק תחתון", "type": "אביזר"}]},
+          {"model": "P11", "svg": "im-P11.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}, {"id": "ACC_T", "label": "חבק עליון (מתחת ללוח)", "type": "אביזר"}, {"id": "ACC_B", "label": "חבק תחתון", "type": "אביזר"}]},
+          {"model": "P12", "svg": "im-P12.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "BOARD_1", "label": "לוח", "type": "לוח"}]},
+          {"model": "P13.1", "svg": "im-P13_1.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}, {"id": "ACC_TL", "label": "חבק עליון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_TR", "label": "חבק עליון, עמוד ימני", "type": "אביזר"}, {"id": "ACC_BL", "label": "חבק תחתון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_BR", "label": "חבק תחתון, עמוד ימני", "type": "אביזר"}]},
+          {"model": "P13.2", "svg": "im-P13_2.svg", "status": "טיוטה לפי ספר השילוט, ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}, {"id": "ACC_T", "label": "חבק עליון (מתחת ללוח)", "type": "אביזר"}, {"id": "ACC_B", "label": "חבק תחתון", "type": "אביזר"}]},
+          {"model": "P1", "svg": "im-P1.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "boardPos": "bottom", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "POLE_3", "label": "עמוד 3", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח שם היער", "type": "לוח"}]},
+          {"model": "P2", "svg": "im-P2.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "arrange": "h", "parts": [{"id": "BOARD_1", "label": "לוח 1", "type": "לוח"}, {"id": "BOARD_2", "label": "לוח 2", "type": "לוח"}, {"id": "BOARD_3", "label": "לוח 3", "type": "לוח"}, {"id": "BOARD_4", "label": "לוח 4", "type": "לוח"}]},
+          {"model": "P3.1", "svg": "im-P3_1.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}]},
+          {"model": "P3.2", "svg": "im-P3_2.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}]},
+          {"model": "P3.3", "svg": "im-P3_3.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "arrange": "h", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "POLE_3", "label": "עמוד 3", "type": "עמוד"}, {"id": "POLE_4", "label": "עמוד 4", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח 1", "type": "לוח"}, {"id": "BOARD_2", "label": "לוח 2", "type": "לוח"}, {"id": "BOARD_3", "label": "לוח 3", "type": "לוח"}]},
+          {"model": "P3.4", "svg": "im-P3_4.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "arrange": "v", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח 1", "type": "לוח"}, {"id": "BOARD_2", "label": "לוח 2", "type": "לוח"}, {"id": "ACC_TL", "label": "חבק עליון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_TR", "label": "חבק עליון, עמוד ימני", "type": "אביזר"}, {"id": "ACC_BL", "label": "חבק תחתון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_BR", "label": "חבק תחתון, עמוד ימני", "type": "אביזר"}]},
+          {"model": "P3.5", "svg": "im-P3_5.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "arrange": "v", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח עליון", "type": "לוח"}, {"id": "BOARD_2", "label": "לוח תחתון", "type": "לוח"}, {"id": "ACC_TL", "label": "חבק עליון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_TR", "label": "חבק עליון, עמוד ימני", "type": "אביזר"}, {"id": "ACC_BL", "label": "חבק תחתון, עמוד שמאלי", "type": "אביזר"}, {"id": "ACC_BR", "label": "חבק תחתון, עמוד ימני", "type": "אביזר"}]},
+          {"model": "P4.1-DUP", "svg": "im-P4_1-DUP.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "arrange": "v", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח כותרת", "type": "לוח"}, {"id": "BOARD_2", "label": "באנר 1", "type": "לוח"}, {"id": "BOARD_3", "label": "באנר 2", "type": "לוח"}]},
+          {"model": "P4.1", "svg": "im-P4_1.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "arrange": "v", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח כותרת", "type": "לוח"}, {"id": "BOARD_2", "label": "באנר", "type": "לוח"}]},
+          {"model": "P5.6", "svg": "im-P5_6.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח (נטוי)", "type": "לוח"}]},
+          {"model": "P9", "svg": "im-P9.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "BOARD_1", "label": "לוח (על הסלע)", "type": "לוח"}]},
+          {"model": "P14.1", "svg": "im-P14_1.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "POLE_1", "label": "עמוד 1", "type": "עמוד"}, {"id": "POLE_2", "label": "עמוד 2", "type": "עמוד"}, {"id": "BOARD_1", "label": "לוח", "type": "לוח"}]},
+          {"model": "P14.2", "svg": "im-P14_2.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "parts": [{"id": "BOARD_1", "label": "מודעה / לוח", "type": "לוח"}]},
+          {"model": "P14.3", "svg": "im-P14_3.svg", "status": "טיוטה לפי ספר השילוט (הערכת כמויות לפי תמונת הדגם), ממתין לקטלוג הרכיבים של הלקוח", "arrange": "h", "parts": [{"id": "BOARD_1", "label": "לוח צד א׳", "type": "לוח"}, {"id": "BOARD_2", "label": "לוח צד ב׳", "type": "לוח"}]}
         ]
       },
-      "roadLayer": {
-        "url": "https://kklrgm.kkl.org.il/kklags/rest/services/allLayersForAgol_b/FeatureServer/33",
-        "distanceM": 30,
-        "_note": "שכבת דרכי קהל של קק״ל (כתובת URL של השכבה). distanceM: מרחק שיוך מהדרך במטרים, הצעה עד תשובת הלקוח (Q-024). fields: שם שדה בסכמה -> שם שדה בשכבת הדרכים.",
-        "fields": {
-          "RoadName": "TrackName",
-          "RoadType": "SectionType"
-        },
-        "valueMaps": {
-          "RoadType": [
-            {
-              "c": "1",
-              "l": "דרך קהל רכב 4x4"
-            },
-            {
-              "c": "2",
-              "l": "דרך קהל רכב פרטי"
-            },
-            {
-              "c": "3",
-              "l": "שביל טיול רגלי למשפחות"
-            },
-            {
-              "c": "4",
-              "l": "שביל טיול רגלי למיטבי לכת"
-            },
-            {
-              "c": "5",
-              "l": "שביל טיול רגלי אתגרי"
-            },
-            {
-              "c": "6",
-              "l": "שביל אופניים רמה בסיסית"
-            },
-            {
-              "c": "7",
-              "l": "שביל אופניים רמה בינונית"
-            },
-            {
-              "c": "8",
-              "l": "שביל אופניים רמה גבוהה"
-            }
-          ]
-        }
-      },
-      "banner": {
-        "image": "banner.png",
-        "_note": "הבאנר בראש הטופס: note ראשון עם media::image. הקובץ בתיקיית media של הסקר (SignageSurvey/Survey123/media/banner.png)."
-      },
-      "theme": {
-        "_note": "לוח Style ב-Survey123 Connect (נשמר ב-.info של הסקר, לא ב-xlsx).",
-        "header": {
-          "textColor": "#FFFFFF",
-          "backgroundColor": "#1F5A52"
-        },
-        "footer": {
-          "textColor": "#1F5A52",
-          "backgroundColor": "#E6F0EB"
-        }
-      },
+      "roadLayer": { "url": "https://kklrgm.kkl.org.il/kklags/rest/services/allLayersForAgol_b/FeatureServer/33", "distanceM": 30, "_note": "שכבת דרכי קהל של קק״ל (כתובת URL של השכבה). distanceM: מרחק שיוך מהדרך במטרים, הצעה עד תשובת הלקוח (Q-024). fields: שם שדה בסכמה -> שם שדה בשכבת הדרכים.", "fields": { "RoadName": "TrackName", "RoadType": "SectionType" }, "valueMaps": { "RoadType": [ {"c":"1","l":"דרך קהל רכב 4x4"}, {"c":"2","l":"דרך קהל רכב פרטי"}, {"c":"3","l":"שביל טיול רגלי למשפחות"}, {"c":"4","l":"שביל טיול רגלי למיטבי לכת"}, {"c":"5","l":"שביל טיול רגלי אתגרי"}, {"c":"6","l":"שביל אופניים רמה בסיסית"}, {"c":"7","l":"שביל אופניים רמה בינונית"}, {"c":"8","l":"שביל אופניים רמה גבוהה"} ] } },
+      "banner": { "image": "banner.png", "_note": "הבאנר בראש הטופס: note ראשון עם media::image. הקובץ בתיקיית media של הסקר (SignageSurvey/Survey123/media/banner.png)." },
+      "theme": { "_note": "לוח Style ב-Survey123 Connect (נשמר ב-.info של הסקר, לא ב-xlsx).", "header": {"textColor": "#FFFFFF", "backgroundColor": "#1F5A52"}, "footer": {"textColor": "#1F5A52", "backgroundColor": "#E6F0EB"} },
       "style": {
         "map": false,
         "groupAppearance": "compact",
         "groups": {
-          "כתובת יערנית": {
-            "c": "#94A3B8"
-          },
-          "זיהוי": {
-            "c": "#2563EB"
-          },
-          "סיווג": {
-            "c": "#7C3AED"
-          },
-          "מצב": {
-            "c": "#0891B2"
-          },
-          "תוכן ומיקום": {
-            "c": "#4F46E5"
-          },
-          "תמונות": {
-            "c": "#0EA5E9"
-          },
-          "החלפה והצבה": {
-            "c": "#0D9488"
-          },
-          "QR": {
-            "c": "#64748B"
-          }
+          "כתובת יערנית": {"c": "#94A3B8"},
+          "זיהוי": {"c": "#2563EB"},
+          "סיווג": {"c": "#7C3AED"},
+          "מצב": {"c": "#0891B2"},
+          "תוכן ומיקום": {"c": "#4F46E5"},
+          "תמונות": {"c": "#0EA5E9"},
+          "החלפה והצבה": {"c": "#0D9488"},
+          "QR": {"c": "#64748B"}
         },
         "repeats": {
-          "SignParts": {
-            "c": "#D97706",
-            "t": "רכיבים"
-          },
-          "SignVisits": {
-            "c": "#EA580C",
-            "t": "ביקורים"
-          },
-          "SignPartStatus": {
-            "c": "#B91C1C",
-            "t": "מצב רכיב בביקור"
-          }
+          "SignParts": {"c": "#D97706", "t": "רכיבים"},
+          "SignVisits": {"c": "#EA580C", "t": "ביקורים"},
+          "SignPartStatus": {"c": "#B91C1C", "t": "מצב רכיב בביקור"}
         }
       }
     },
@@ -6262,84 +4614,27 @@ window.SCHEMAS["signage"] = {
     "rich": {
       "subtitle": "SignModel",
       "image": "SignModel",
-      "hazard": {
-        "f": "SafetyHazard",
-        "notes": "FaultNotes",
-        "whenStatus": "לא תקין"
-      },
+      "hazard": {"f": "SafetyHazard", "notes": "FaultNotes", "whenStatus": "לא תקין"},
       "typeField": "VisitType",
-      "typeColors": {
-        "מעקב": "#149ece",
-        "פיקוח": "#fc921f",
-        "טיפול": "#a7c636"
-      },
+      "typeColors": {"מעקב": "#149ece", "פיקוח": "#fc921f", "טיפול": "#a7c636"},
       "weakVisit": true,
-      "details": [
-        "SignContentText",
-        "LocationDescription",
-        "RoadName",
-        "RoadType",
-        "PlacementDate",
-        "MappingDate",
-        "MapperName"
-      ],
+      "details": ["SignContentText", "LocationDescription", "RoadName", "RoadType", "PlacementDate", "MappingDate", "MapperName"],
       "parts": {
         "entity": "SignParts",
         "title": "ComponentType",
-        "meta": [
-          "WingNumber",
-          "Direction",
-          "Level",
-          "Side",
-          "PictogramCode",
-          "SupplierName"
-        ],
-        "status": {
-          "entity": "SignPartStatus",
-          "partField": "RelatedPartGlobalID",
-          "stateField": "PartStatusAtVisit",
-          "notes": "PartNotes"
-        }
+        "meta": ["WingNumber", "Direction", "Level", "Side", "PictogramCode", "SupplierName"],
+        "status": {"entity": "SignPartStatus", "partField": "RelatedPartGlobalID", "stateField": "PartStatusAtVisit", "notes": "PartNotes"}
       },
-      "sections": [
-        {
-          "title": "כתובת יערנית ואחראים",
-          "fields": [
-            "DistrictName",
-            "RegionName",
-            "GushName",
-            "ForestName"
-          ]
-        }
-      ]
+      "sections": [{"title": "כתובת יערנית ואחראים", "fields": ["DistrictName", "RegionName", "GushName", "ForestName"]}]
     },
-    "chips": [
-      "SignModel",
-      "SafetyHazard"
-    ],
+    "chips": ["SignModel", "SafetyHazard"],
     "kpis": [
-      {
-        "f": "ForestName",
-        "label": "יער"
-      },
-      {
-        "f": "RegionName",
-        "label": "אזור"
-      }
+      { "f": "ForestName", "label": "יער" },
+      { "f": "RegionName", "label": "אזור" }
     ],
     "childTitle": "VisitDate",
-    "childCard": [
-      "VisitType",
-      "StatusAtVisit",
-      "VisitorName",
-      "VisitSummary"
-    ],
-    "auto": {
-      "VisitDate": "now",
-      "VisitorName": "user",
-      "MappingDate": "now",
-      "MapperName": "user"
-    },
+    "childCard": ["VisitType", "StatusAtVisit", "VisitorName", "VisitSummary"],
+    "auto": { "VisitDate": "now", "VisitorName": "user", "MappingDate": "now", "MapperName": "user" },
     "user": "קבלן דוגמה א׳"
   },
   "demo": {
@@ -6627,4 +4922,4 @@ window.SCHEMAS["signage"] = {
     ]
   }
 };
-window.__BUILT = "24.11.2026 17:57";
+window.__BUILT = "29.11.2026 08:10";
