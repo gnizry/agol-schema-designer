@@ -341,8 +341,140 @@
       return `<div style="padding:4px 12px 12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px">${grid}</div>${sub}</div>`;
     };
     const cards = '<style>.sg-v>summary{display:flex;list-style:none;cursor:pointer}.sg-v>summary::-webkit-details-marker{display:none}.sg-v[open]>summary .sg-ch{transform:rotate(180deg)}.sg-v[open]{border-color:#93C5FD;box-shadow:0 1px 6px rgba(30,58,138,.12)}</style>' + kids.slice().reverse().map((k) => `<details class="sg-v" style="border:1px solid #E2E8F0;border-radius:12px;margin-top:8px;background:#fff;overflow:hidden"><summary style="align-items:center;gap:8px;padding:10px 12px;background:#F8FAFC"><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:#0F172A">${esc(show(k[sim.childTitle]) || display(K, K.kid.name, k))}</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${hf.map((n) => k[n] ? kidChip(k[n]) : '').join('')}</div></div><span class="sg-ch" style="color:#64748B;font-size:12px;transition:transform .15s">▼</span></summary>${detail(k)}</details>`).join('');
-    if (sim.rich) return richContent(K, rec, cards);
+    if (sim.rich) return sim.rich.live ? liveContent(K, rec) : richContent(K, rec, cards);
     return `<div style="padding:12px 14px;font-family:Tahoma,sans-serif"><div style="display:flex;gap:4px;flex-wrap:wrap">${chips}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${kpis}</div>${warn}${acts}${cards}</div>`;
+  }
+  /* פופאפ "חי" (sim.rich.live): משקף את ביטוי ה-Arcade של פופאפ השלט בפועל (arcade-library/projects/kkl-signage/popups/sign):
+     כותרת עם ספירת רכיבים, באנר אי-התאמה, סקיצה, תשתיות ורכיבים מקובצים לפי סוג, ביקורים עם דיווח רכיב לא תקין וטיפול (תוקן / הוחלף), Survey123 כגיבוי */
+  function liveContent(K, rec) {
+    const sim = K.sim, R = sim.rich, P = R.parts, PS = P.status, rel = K.childRel;
+    const partRel = K.S.relationships.find((x) => x.origin === K.main.name && x.destination === P.entity);
+    const psRel = K.kid && K.S.relationships.find((x) => x.origin === K.kid.name && x.destination === PS.entity);
+    const dateF = sim.childTitle, typeF = R.typeField, curF = P.currentField || 'PartStatusCurrent', MAXV = 10;
+    const al = (ent, n) => { const f = K.F(ent, n); return f ? (f.alias || n) : n; };
+    const vis = (rel ? kidsOf(rel, rec) : []).slice().sort((a, b) => String(b[dateF] || '').localeCompare(String(a[dateF] || '')));
+    const visits = vis.slice(0, MAXV), parts = partRel ? kidsOf(partRel, rec) : [];
+    const psOf = (v) => (psRel ? kidsOf(psRel, v) : []);
+    const stCol = (s) => ({ 'תקין': '#35AC46', 'לא תקין': '#D83020', 'מתוכנן': '#9E559C', 'לפירוק': '#E8912E', 'לא דווח': '#94A3B8' }[s] || '#64748B');
+    const vCol = (t) => ({ 'מעקב': '#149ece', 'פיקוח': '#fc921f', 'טיפול': '#a7c636' }[t] || '#64748B');
+    const sf = (v) => (v == null || v === '' ? '' : esc(show(v)));
+    const relT = (v) => { if (!v) return ''; const d = new Date(v), t = new Date(); if (isNaN(d)) return ''; t.setHours(0, 0, 0, 0); d.setHours(0, 0, 0, 0); const n = Math.round((t - d) / 864e5); if (n < 0) return ''; if (n === 0) return 'היום'; if (n === 1) return 'אתמול'; if (n === 2) return 'שלשום'; if (n < 7) return 'לפני ' + n + ' ימים'; if (n < 14) return 'לפני שבוע'; if (n < 21) return 'לפני שבועיים'; if (n < 30) return 'לפני ' + Math.floor(n / 7) + ' שבועות'; if (n < 365) { const m = Math.floor(n / 30), h = n - m * 30 >= 15 ? ' וחצי' : ''; return m === 1 ? 'לפני חודש' + h : m === 2 ? 'לפני חודשיים' + h : 'לפני ' + m + h + ' חודשים'; } const y = Math.floor(n / 365); return y === 1 ? 'לפני שנה' : y === 2 ? 'לפני שנתיים' : 'לפני ' + y + ' שנים'; };
+    const rb = (v) => (relT(v) ? `<div style="font-size:12px;color:#94A3B8">${relT(v)}</div>` : '');
+    const stTxt = (s) => `<span style="font-size:14px;font-weight:700;color:${stCol(s)};white-space:nowrap"><span style="font-size:12px">●</span> ${esc(s)}</span>`;
+    const pill = (l, on, c) => `<a href="javascript:void(0)" onclick="${on}" style="display:inline-block;text-decoration:none;font-size:15px;font-weight:bold;color:${c};border:1px solid ${c};border-radius:18px;padding:6px 16px;background:#fff;white-space:nowrap">${l}</a>`;
+    const chev = '<svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/></svg>';
+    const sec = (title, n, body, bg, tc, cc, open) => `<details ${open ? 'open' : ''} style="margin-top:12px;border:1px solid #CBD5E1;border-radius:8px;background:#fff"><summary dir="rtl" style="position:sticky;top:0;z-index:5;background:${bg};border-radius:7px;padding:12px 16px;font-size:18px;font-weight:700;color:${tc};cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center"><span>${title}${n >= 0 ? ' (' + n + ')' : ''}</span><span style="color:${cc}">${chev}</span></summary><div style="padding:12px 16px">${body}</div></details>`;
+    const preset = (o) => encodeURIComponent(JSON.stringify(o));
+    /* מצב רכיב: מצב נוכחי (PartStatusCurrent) ואם אין, הדיווח האחרון */
+    const latest = {};
+    visits.forEach((v) => psOf(v).forEach((r) => { const k = r[PS.partField]; if (k && !latest[k]) latest[k] = { s: r[PS.stateField] || '', d: show(v[dateF] || '') + (relT(v[dateF]) ? ' · ' + relT(v[dateF]) : '') }; }));
+    const pState = (p) => (p[curF] ? p[curF] : latest[p.GlobalID] && latest[p.GlobalID].s ? latest[p.GlobalID].s : 'לא דווח');
+    const typeCnt = {}; parts.forEach((p) => { if (p.ComponentType) typeCnt[p.ComponentType] = (typeCnt[p.ComponentType] || 0) + 1; });
+    const NAMES = [['כנף', 'כנף אחת', ' כנפיים'], ['פיקטוגרמה', 'פיקטוגרמה אחת', ' פיקטוגרמות'], ['עמוד', 'עמוד אחד', ' עמודים'], ['מסד', 'מסד אחד', ' מסדים'], ['לוח', 'לוח אחד', ' לוחות'], ['אביזר', 'אביזר אחד', ' אביזרים'], ['בורג', 'בורג אחד', ' ברגים']];
+    const PL = { 'עמוד': 'עמודים', 'לוח': 'לוחות', 'כנף': 'כנפיים', 'פיקטוגרמה': 'פיקטוגרמות', 'מסד': 'מסדים', 'אביזר': 'אביזרים', 'בורג': 'ברגים' };
+    const compParts = NAMES.filter((n) => typeCnt[n[0]]).map((n) => (typeCnt[n[0]] === 1 ? n[1] : typeCnt[n[0]] + n[2]));
+    const pLabel = (p) => { let n = p.ComponentType || 'רכיב'; const x = []; if (p.Direction) x.push(p.Direction); if (p.Level) x.push('רמה ' + p.Level); return x.length ? n + ' · ' + x.join(' · ') : n; };
+    const pShort = (p) => { const t = p.ComponentType; if (t === 'עמוד' || t === 'לוח') return pLabel(p); const x = []; if (t === 'כנף' && p.WingNumber !== '' && p.WingNumber != null) x.push('כנף ' + p.WingNumber); if (p.Direction) x.push(p.Direction); if (p.Level) x.push('רמה ' + p.Level); return x.length ? x.join(' · ') : pLabel(p); };
+    const dupK = (p) => { const t = p.ComponentType; if (t === 'כנף' && p.Direction && p.Level) return 'W|' + p.Direction + '|' + p.Level; if (t === 'פיקטוגרמה' && p.PictogramCode) return 'P|' + [p.Direction, p.Level, p.Side, p.PictogramCode].join('|'); return ''; };
+    const dupC = {}; parts.forEach((p) => { const k = dupK(p); if (k) dupC[k] = (dupC[k] || 0) + 1; });
+    /* כותרת */
+    const model = String(rec[R.subtitle] || rec.ModelFamily || ''), ci = model.indexOf(':'), code = ci > 0 ? model.slice(0, ci) : '', title = ci > 0 ? model.slice(ci + 1).trim() : model || 'שלט';
+    const paren = (code || '') + (compParts.length ? (code ? ' · ' : '') + compParts.join(', ') : '');
+    const st = rec[K.statusField] || '', last = vis[0];
+    const lastLine = (last ? 'ביקור אחרון: ' + show(last[dateF] || '') + (relT(last[dateF]) ? ' · ' + relT(last[dateF]) : '') + ' (' + (last[typeF] || '') + ')' : 'טרם בוצע ביקור') + ' · ' + vis.length + ' ביקורים';
+    const head = `<div style="background:#F1F5F9;padding:14px 16px;border-bottom:1px solid #E2E8F0"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><div style="font-size:24px;font-weight:800;line-height:1.25;color:#1E3A8A">${esc(title)}${paren ? ` <span style="font-size:17px;font-weight:600;color:#475569">(${esc(paren)})</span>` : ''}</div>${rec[K.idField] ? `<div style="font-size:12px;margin-top:4px;color:#94A3B8">מזהה שלט: <span dir="ltr">${esc(rec[K.idField])}</span></div>` : ''}</div>${st ? `<span style="display:inline-block;padding:3px 12px;border-radius:12px;font-size:13px;font-weight:bold;color:#fff;background:${stCol(st)};white-space:nowrap">${esc(st)}</span>` : ''}</div><div style="font-size:12px;color:#64748B;margin-top:4px">${lastLine}</div></div>`;
+    let img = '';
+    if (R.image) { const d = K.F(K.main, R.image) && C().dom(K.S, K.F(K.main, R.image)), v = d && d.values.find((x) => x.label === rec[R.image]), u = v && v.img && window.Media ? Media.get(v.img) : null; if (u) img = `<div style="text-align:center;margin-bottom:4px"><img src="${u}" alt="" style="max-width:100%;max-height:160px"></div>`; }
+    let hz = '';
+    if (R.hazard) { const hv = rec[R.hazard.f] || '', nt = R.hazard.notes ? rec[R.hazard.notes] : ''; if (hv && /סכנה/.test(hv) && !/^לא/.test(hv)) hz = `<div style="margin-top:8px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:bold">${esc(hv)}${nt ? ': ' + esc(nt) : ''}</div>`; else if (nt && st === R.hazard.whenStatus) hz = `<div style="margin-top:8px;background:#FEF3C7;border:1px solid #FDE68A;color:#92400E;border-radius:8px;padding:7px 10px;font-size:13px">${esc(nt)}</div>`; }
+    /* באנר אי-התאמה בין מצב השלט לרכיבים בביקור האחרון */
+    let bad0 = 0, hasRows = false;
+    if (visits[0]) { const rr0 = psOf(visits[0]); hasRows = rr0.length > 0; rr0.forEach((r) => { const s = r[PS.stateField] || ''; if (s && s !== 'תקין') bad0++; }); }
+    const setSt = (s) => `SimG.setVal('${K.main.name}','${rec.GlobalID}','${K.statusField}','${s}')`;
+    let banner = '';
+    if (bad0 > 0 && st === 'תקין') banner = `<div style="margin-top:10px;background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;color:#92400E;font-size:15px"><b>⚠ מצב השלט עדיין "תקין"</b><div style="margin-top:4px">בביקור האחרון דווחו ${bad0} רכיבים לא תקינים. המצב הכללי של השלט לא מתעדכן אוטומטית – יש לעדכן אותו ידנית.</div><div style="margin-top:8px">${pill('עדכון מצב השלט ללא תקין', setSt('לא תקין'), '#991B1B')}</div></div>`;
+    else if (hasRows && bad0 === 0 && st === 'לא תקין') banner = `<div style="margin-top:10px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:10px 12px;color:#166534;font-size:15px"><b>✓ כל הרכיבים תקינים בביקור האחרון</b><div style="margin-top:4px">מצב השלט עדיין "לא תקין". אם הטיפול הושלם, יש לעדכן אותו ידנית.</div><div style="margin-top:8px">${pill('עדכון מצב השלט לתקין', setSt('תקין'), '#166534')}</div></div>`;
+    const upd = `<div style="margin-top:12px">${pill('✏️ עדכון נתוני שלט', `SimG.edit('${K.main.name}','${rec.GlobalID}',true)`, '#1E3A8A')}</div>`;
+    const gridC = (l, v) => (v === '' ? '' : `<div><div style="font-size:13px;color:#64748B">${l}</div><div style="font-size:15px">${v}</div></div>`);
+    const dets = (R.details || []).map((n) => gridC(esc(al(K.main, n)), /Date$/.test(n) ? sf(rec[n]) + rb(rec[n]) : sf(rec[n]))).join('');
+    const addr = ((R.sections && R.sections[0] && R.sections[0].fields) || []).filter((n) => rec[n]).map((n) => `<div><span style="color:#64748B">${esc(al(K.main, n))}:</span> <b>${esc(rec[n])}</b></div>`).join('');
+    const detBox = dets || addr ? `<div style="margin-top:12px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;padding:12px;font-size:15px">${addr ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:16px;color:#334155;padding-bottom:10px;margin-bottom:10px;border-bottom:1px dashed #CBD5E1">${addr}</div>` : ''}${dets ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px">${dets}</div>` : ''}</div>` : '';
+    /* סקיצה סכמטית: צבע לפי מצב הרכיב. בפועל הסקיצה SVG דינמי לפי הדגם; כאן הדמיה פשוטה של אותו עיקרון */
+    const sketch = () => {
+      const wings = parts.filter((p) => p.ComponentType === 'כנף'), pics = parts.filter((p) => p.ComponentType === 'פיקטוגרמה'), poles = parts.filter((p) => p.ComponentType === 'עמוד'), boards = parts.filter((p) => p.ComponentType === 'לוח');
+      const oth = parts.filter((p) => ['כנף', 'פיקטוגרמה', 'עמוד', 'לוח'].indexOf(p.ComponentType) < 0 || (wings.length && (p.ComponentType === 'לוח')));
+      const tx = (x, y, s, c, t, w) => `<text x="${x}" y="${y}" text-anchor="middle" style="font-family:Tahoma,sans-serif;font-size:${s}px;fill:${c};font-weight:${w || 'normal'}">${esc(t)}</text>`;
+      let o = '', y = 8;
+      if (!parts.length) return '<div style="color:#64748B;font-size:14px">טרם נרשמו רכיבים לשלט.</div>';
+      if (wings.length) {
+        const LS = ['א׳', 'ב׳', 'ג׳', ''], left = (d) => ['דרום', 'מערב', 'צפון־מערב', 'דרום־מערב'].indexOf(d) >= 0;
+        let body = '';
+        LS.forEach((lv, li) => { const ws = wings.filter((w) => (li < 3 ? w.Level === lv : LS.slice(0, 3).indexOf(w.Level) < 0)); if (!ws.length) return; const R_ = ws.filter((w) => !left(w.Direction)), L_ = ws.filter((w) => left(w.Direction)), n = Math.max(R_.length, L_.length); if (lv) body += tx(14, y + 19, 13, '#64748B', lv, 'bold'); const bd = (w, x, yy, lft) => { const c = stCol(pState(w)); return `<rect x="${x}" y="${yy}" width="100" height="30" fill="#EAD9B5" stroke="#B89B6A" stroke-width="1.5"/><rect x="${lft ? x : x + 92}" y="${yy}" width="8" height="30" fill="${c}"/>` + tx(x + 50, yy + 19, 10, '#5B3A29', (w.WingNumber !== '' && w.WingNumber != null ? w.WingNumber + ' · ' : '') + (w.Direction || ''), 'bold'); }; R_.forEach((w, i) => { body += bd(w, 172, y + i * 36, false); }); L_.forEach((w, i) => { body += bd(w, 48, y + i * 36, true); }); y += n * 36 + 10; });
+        const gy = y + 30; o = `<rect x="148" y="2" width="24" height="${gy - 2}" rx="2" fill="#6B4226"/>` + body + `<line x1="16" y1="${gy}" x2="304" y2="${gy}" stroke="#CBD5E1" stroke-width="3"/>`; y = gy + 16;
+      } else {
+        const bc = boards[0] ? stCol(pState(boards[0])) : '#94A3B8';
+        o += `<line x1="20" y1="184" x2="300" y2="184" stroke="#CBD5E1" stroke-width="3"/>`;
+        [poles[1], poles[0]].forEach((p, i) => { if (p || (!poles.length && i === 1)) o += `<rect x="${i ? 226 : 80}" y="110" width="14" height="74" rx="2" fill="${p ? '#6B4226' : '#CBD5E1'}" stroke="${p ? stCol(pState(p)) : 'none'}" stroke-width="2.5"/>`; });
+        o += `<rect x="60" y="30" width="200" height="90" rx="6" fill="${boards[0] ? '#F5EBD3' : '#F8FAFC'}" stroke="${bc}" stroke-width="3.5" ${boards[0] ? '' : 'stroke-dasharray="6 4"'}/>` + tx(160, 80, 14, '#94A3B8', title.slice(0, 22), 'bold'); y = 204;
+      }
+      const tiles = oth.filter((p) => !(p.ComponentType === 'לוח' && !wings.length));
+      tiles.forEach((p, i) => { const c = stCol(pState(p)), n = Math.min(3, tiles.length - Math.floor(i / 3) * 3), x = (320 - (n * 100 - 8)) / 2 + (n - 1 - (i % 3)) * 100; o += `<rect x="${x}" y="${y + Math.floor(i / 3) * 38}" width="92" height="30" rx="7" fill="${c}" fill-opacity="0.13" stroke="${c}" stroke-width="2.5"/>` + tx(x + 46, y + Math.floor(i / 3) * 38 + 20, 13, '#334155', p.ComponentType, 'bold'); });
+      if (tiles.length) y += Math.ceil(tiles.length / 3) * 38 + 6;
+      if (pics.length) { o += tx(160, y + 12, 13, '#64748B', 'פיקטוגרמות', 'bold'); y += 20; pics.forEach((p, i) => { const x = 160 + ((pics.length - 1) / 2 - i) * 24 - 10; o += `<rect x="${x}" y="${y}" width="20" height="20" rx="4" fill="${stCol(pState(p))}"/>` + tx(x + 10, y + 14, 10, '#fff', i + 1, 'bold'); }); y += 30; }
+      return `<svg viewBox="0 0 320 ${y}" width="100%" style="max-width:340px;display:block;margin:0 auto">${o}</svg>`;
+    };
+    const sketchBox = `<div style="margin-top:12px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;padding:12px"><div style="font-size:17px;font-weight:bold;color:#1E3A8A;margin-bottom:8px">סקיצת השלט</div>${sketch()}${parts.length ? '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:#64748B"><span><span style="color:#35AC46">■</span> תקין</span><span><span style="color:#D83020">■</span> לא תקין</span><span><span style="color:#94A3B8">■</span> לא דווח</span></div><div style="margin-top:4px;font-size:11px;color:#94A3B8">בסימולטור: ציור פשוט. בשטח הסקיצה נבנית לפי הדגם.</div>' : ''}</div>`;
+    /* תשתיות ורכיבים: מקובצים לפי סוג */
+    const ORD = ['עמוד', 'לוח', 'מסד', 'אביזר', 'כנף', 'פיקטוגרמה', 'בורג'], LV = ['א׳', 'ב׳', 'ג׳'], DR = ['צפון', 'צפון־מזרח', 'מזרח', 'דרום־מזרח', 'דרום', 'דרום־מערב', 'מערב', 'צפון־מערב'];
+    const rank = (p) => { const t = ORD.indexOf(p.ComponentType), l = LV.indexOf(p.Level), d = DR.indexOf(p.Direction); return (t < 0 ? 9 : t) * 1e6 + (l < 0 ? 5 : l) * 1e5 + (d < 0 ? 9 : d) * 1e3 + (Number(p.WingNumber) || 0); };
+    const sorted = parts.slice().sort((a, b) => rank(a) - rank(b));
+    const grp = (name, n, body, open) => `<details ${open ? 'open' : ''} style="margin-top:8px;border:1px solid #E2E8F0;border-radius:8px"><summary dir="rtl" style="padding:8px 12px;font-size:15px;font-weight:700;color:#475569;list-style:none;display:flex;justify-content:space-between;align-items:center;background:#F8FAFC;border-radius:7px;cursor:pointer"><span>${esc(name)} (${n})</span><span>${chev}</span></summary><div style="padding:2px 12px 6px">${body}</div></details>`;
+    let pHtml = '', gRows = '', gType = '#', gDup = false;
+    const flush = () => { if (gRows) pHtml += grp(PL[gType] || gType || 'רכיבים', typeCnt[gType] || 0, gRows, (typeCnt[gType] || 0) <= 4 || gDup); gRows = ''; gDup = false; };
+    sorted.forEach((p) => {
+      if ((p.ComponentType || '') !== gType) { flush(); gType = p.ComponentType || ''; }
+      const s = pState(p), h = latest[p.GlobalID], k = dupK(p), dup = k && dupC[k] > 1; if (dup) gDup = true;
+      const meta = []; if (p.PictogramCode) meta.push('סמל: ' + esc(p.PictogramCode)); if (p.SupplierName) meta.push('ספק: ' + esc(p.SupplierName)); if (h && h.d) meta.push('דווח ' + esc(h.d));
+      gRows += `<div style="padding:8px 0;border-bottom:1px solid #E2E8F0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div style="flex:1 1 130px;min-width:0"><div style="font-size:16px;font-weight:bold">${esc(pShort(p))}</div>${meta.length ? `<div style="font-size:13px;color:#64748B;margin-top:2px">${meta.join(' · ')}</div>` : ''}</div>${stTxt(s)}${pill('✏️ עריכה', `SimG.edit('${P.entity}','${p.GlobalID}',true)`, '#1E3A8A')}</div>${dup ? '<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;font-size:14px">⚠ כפילות אפשרית: קיים בשלט רכיב נוסף עם אותם נתונים.</div>' : ''}</div>`;
+    });
+    flush();
+    if (!pHtml) pHtml = '<small style="color:#64748B">אין רכיבים רשומים</small>';
+    pHtml = `<div style="margin-bottom:10px">${pill('➕ הוספת רכיב', `SimG.addKid('${partRel.name}','${rec.GlobalID}',true)`, '#0F766E')}</div>` + pHtml;
+    /* ביקורים */
+    const pName = (p) => pLabel(p);
+    let vHtml = '';
+    visits.forEach((v, vj) => {
+      const type = v[typeF] || '', vst = v.StatusAtVisit || '', rows_ = psOf(v), fixed = {}, reported = {}, oks = [];
+      let badHtml = '', badN = 0;
+      rows_.forEach((r) => {
+        const pg = r[PS.partField], p = parts.find((x) => x.GlobalID === pg), nm = p ? pName(p) : 'רכיב', s = r[PS.stateField] || '';
+        if (s === 'תקין') { oks.push(nm); fixed[pg] = true; }
+        else { badN++; reported[pg] = true; badHtml += `<div style="padding:8px 10px;margin-top:6px;border:1px solid #FECACA;border-right:4px solid ${stCol(s)};border-radius:6px;background:#FEF2F2"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">${esc(nm)}</b>${stTxt(s || 'דווח')}</div>${r[PS.notes] ? `<div style="font-size:17px;color:#7F1D1D;margin-top:3px">${esc(r[PS.notes])}</div>` : ''}<div style="margin-top:6px">${pill('✏️ עריכה', `SimG.edit('${PS.entity}','${r.GlobalID}',true)`, '#1E3A8A')}</div></div>`; }
+      });
+      let body = '';
+      if (badN) body += `<div style="font-size:16px;font-weight:bold;color:#991B1B">רכיבים שנמצאו לא תקינים (${badN})</div>${badHtml}`;
+      if (oks.length) body += `<div style="font-size:16px;color:#166534;margin-top:8px">✓ ${oks.length} רכיבים תקינים: ${esc(oks.join(', '))}</div>`;
+      let todoN = 0;
+      if (type === 'טיפול' && vj < 3) {
+        let th = '';
+        parts.forEach((p) => { const s = pState(p); if (s !== 'תקין' && s !== 'לא דווח' && !fixed[p.GlobalID]) { todoN++; th += `<div style="padding:8px 10px;margin-top:6px;border:1px solid #D9F99D;border-right:4px solid ${stCol(s)};border-radius:6px;background:#F7FEE7"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">${esc(pName(p))}</b>${stTxt(s)}</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:8px">${pill('✔ תוקן / הוחלף', `SimG.addKid('${psRel.name}','${v.GlobalID}',true,'${preset({ [PS.partField]: p.GlobalID, [PS.stateField]: 'תקין' })}')`, '#166534')}${pill('🏷️ ספק והנפקה', `SimG.edit('${P.entity}','${p.GlobalID}',true)`, '#1E3A8A')}</div></div>`; } });
+        if (todoN) body += `<div style="font-size:16px;font-weight:bold;color:#3F6212;margin-top:8px">רכיבים לטיפול (${todoN})</div>${th}`;
+      }
+      if (v.VisitSummary) body += `<div style="font-size:17px;margin-top:8px;padding-top:8px;border-top:1px dashed #CBD5E1">${esc(v.VisitSummary)}</div>`;
+      if (v.VisitNotes) body += `<div style="font-size:16px;color:#64748B;margin-top:4px">${esc(v.VisitNotes)}</div>`;
+      if (v.VisitorName) body += `<div style="font-size:15px;color:#94A3B8;margin-top:4px">נבדק ע"י ${esc(v.VisitorName)}</div>`;
+      if (!body) body = '<small style="color:#64748B">אין פירוט לביקור</small>';
+      if (vj < 3 && parts.length) { const chips = parts.filter((p) => !reported[p.GlobalID]).map((p) => pill(esc(pName(p)), `SimG.addKid('${psRel.name}','${v.GlobalID}',true,'${preset({ [PS.partField]: p.GlobalID, [PS.stateField]: 'לא תקין' })}')`, '#991B1B')).join(' '); if (chips) body += `<details style="margin-top:10px;border:1px dashed #FECACA;border-radius:8px;background:#FEF2F2"><summary dir="rtl" style="padding:10px 12px;cursor:pointer;list-style:none;font-size:17px;font-weight:bold;color:#991B1B">➕ דווח על רכיב לא תקין בביקור זה</summary><div dir="rtl" style="padding:4px 12px 12px;display:flex;flex-wrap:wrap;gap:8px">${chips}</div></details>`; }
+      body += `<div style="margin-top:8px">${pill('✏️ עריכת ביקור', `SimG.edit('${K.kid.name}','${v.GlobalID}',true)`, '#1E3A8A')}</div>`;
+      const badge = (badN ? `<span style="font-size:16px;color:#991B1B;font-weight:bold">${badN} לא תקינים</span>` : '') + (todoN ? `<span style="font-size:16px;color:#3F6212;font-weight:bold">${todoN} לטיפול</span>` : '');
+      vHtml += `<details style="margin-top:8px;border:1px solid #CBD5E1;border-right:4px solid ${vCol(type)};border-radius:8px;background:#fff;overflow:hidden"><summary dir="rtl" style="padding:9px 12px;cursor:pointer;list-style:none;background:#F8FAFC"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b dir="ltr" style="font-size:18px">${esc(show(v[dateF] || ''))}</b>${rb(v[dateF])}</span><span style="display:flex;align-items:center;gap:6px"><span style="font-size:14px;color:#64748B">${esc(type || 'ביקור')}</span>${vst ? stTxt(vst) : ''}<span style="color:#64748B">${chev}</span></span></div>${badge ? `<div style="margin-top:3px;display:flex;gap:10px">${badge}</div>` : ''}</summary><div dir="rtl" style="padding:4px 12px 12px;text-align:right">${body}</div></details>`;
+    });
+    if (!vHtml) vHtml = '<small style="color:#64748B">אין ביקורים</small>';
+    else if (vis.length > MAXV) vHtml += `<small style="color:#64748B">מוצגים ${MAXV} הביקורים האחרונים מתוך ${vis.length}</small>`;
+    const addV = (t) => `SimG.addKid('${rel.name}','${rec.GlobalID}',true${t ? ",'" + preset({ [typeF]: t }) + "'" : ''})`;
+    vHtml = `<div style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px">${pill('➕ הוספת ביקור', addV(''), '#983E00')}${pill('🛠️ דווח על טיפול', addV('טיפול'), '#4D7C0F')}</div>` + vHtml;
+    const s123 = `<div style="display:flex;gap:8px;flex-wrap:wrap"><a href="javascript:void(0)" onclick="SimG.s123Edit('${rec.GlobalID}')" style="display:block;flex:1 1 140px;text-align:center;text-decoration:none;font-weight:bold;font-size:17px;color:#fff;background:#983E00;border-radius:10px;padding:14px 10px">ביקור בשלט</a><a href="javascript:void(0)" onclick="SimG.s123Edit('${rec.GlobalID}')" style="display:block;flex:1 1 140px;text-align:center;text-decoration:none;font-weight:bold;font-size:17px;color:#fff;background:#1E3A8A;border-radius:10px;padding:14px 10px">עדכון נתוני שלט</a></div><div style="font-size:15px;color:#64748B;margin-top:8px">בביקור ובעדכון אפשר לסמן רכיבים בציור, וברכיב שאינו תקין לדווח עליו.</div>`;
+    return `<div dir="rtl" style="direction:rtl;text-align:right;font-family:Tahoma,sans-serif;color:#0F172A;padding:10px"><div style="border:1px solid #CBD5E1;border-radius:12px;overflow:hidden;background:#fff">${head}<div style="padding:14px 16px">${img}${hz}${banner}${upd}${detBox}${sketchBox}${sec('תשתיות ורכיבים', parts.length, pHtml, '#DBEAFE', '#1E3A8A', '#3B82F6', false)}${sec('ביקורים בשלט', vis.length, vHtml, '#FFFBEB', '#B45309', '#D97706', false)}${sec('טפסי עדכון נתונים ביישום Survey123', -1, s123, '#F1F5F9', '#334155', '#64748B', false)}</div></div></div>`;
   }
   /* פופאפ עשיר (sim.rich): כותרת עם דגם ותמונה, פס מצבים, באנר סכנה, כפתורי הוספת ביקור לפי סוג, ביקור פתוח עם דיווח מצב רכיבים, פרטים, ואקורדיונים (רכיבים, ביקורים, קבוצות שדות). מקביל לביטוי ה-Arcade של הפופאפ */
   function richContent(K, rec, visitCards) {
@@ -566,6 +698,7 @@
       rr();
     },
     closeVisit() { g.openVisit = null; rr(); },
+    setVal(ent, gid, f, v) { if (g.ext && g.ext.ro) { toast('בתרחיש הזה הפעולה אינה פעילה'); rr(); return; } const r = findRec(ent, gid); if (r) { r[f] = v; commit(); toast('עודכן: ' + v); } rr(); },
     del() {
       const K = K0(), f = top();
       const drop = (ent, rec) => { K.relsOf(ent).forEach((rel) => kidsOf(rel, rec).forEach((k) => drop(rel.destination, k))); const a = rows(ent); a.splice(a.indexOf(rec), 1); };

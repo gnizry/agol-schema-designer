@@ -4732,14 +4732,16 @@ window.SCHEMAS["signage"] = {
       "typeField": "VisitType",
       "typeColors": {"מעקב": "#149ece", "פיקוח": "#fc921f", "טיפול": "#a7c636"},
       "weakVisit": true,
-      "details": ["SignContentText", "LocationDescription", "RoadName", "RoadType", "PlacementDate", "MappingDate", "MapperName"],
+      "live": true,
+      "details": ["SignContentText", "LocationDescription", "RoadName", "NewSignageTheory", "PlacementDate", "MappingDate", "MapperName"],
       "parts": {
         "entity": "SignParts",
         "title": "ComponentType",
         "meta": ["WingNumber", "Direction", "Level", "Side", "PictogramCode", "SupplierName"],
+        "currentField": "PartStatusCurrent",
         "status": {"entity": "SignPartStatus", "partField": "RelatedPartGlobalID", "stateField": "PartStatusAtVisit", "notes": "PartNotes"}
       },
-      "sections": [{"title": "כתובת יערנית ואחראים", "fields": ["DistrictName", "RegionName", "GushName", "ForestName"]}]
+      "sections": [{"title": "כתובת יערנית ואחראים", "fields": ["DistrictName", "RegionName", "GushName", "ForestName", "ResponsibleUnit"]}]
     },
     "chips": ["SignModel", "SafetyHazard"],
     "kpis": [
@@ -4987,6 +4989,14 @@ window.SCHEMAS["signage"] = {
         "VisitorName": "קבלן דוגמה א׳",
         "StatusAtVisit": "מתוכנן",
         "VisitSummary": "נקבע מועד התקנה"
+      },
+      {
+        "s": 2,
+        "VisitDate": "2026-09-20",
+        "VisitType": "טיפול",
+        "VisitorName": "קבלן דוגמה א׳",
+        "StatusAtVisit": "לא תקין",
+        "VisitSummary": "נפתח ביקור טיפול. הלוח טרם הוחלף"
       }
     ],
     "SignPartStatus": [
@@ -5036,4 +5046,4 @@ window.SCHEMAS["signage"] = {
     ]
   }
 };
-window.__BUILT = "30.11.2026 17:58";
+window.__BUILT = "30.11.2026 18:06";
