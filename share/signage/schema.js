@@ -9,6 +9,7 @@ window.SCHEMAS["signage"] = {
     "spatialRefName": "Israel TM Grid (ITM)",
     "source": "אפיון לוגי סקר ניטור שילוט והמסרה — גרסה 0.2 — 29-10-2026",
     "org": "kkl",
+    "board": { "url": "", "people": ["גיא", "אבי"] },
     "rules": {
       "minTextLength": 255,
       "domainCodeEqualsLabel": true
@@ -5046,4 +5047,4 @@ window.SCHEMAS["signage"] = {
     ]
   }
 };
-window.__BUILT = "30.11.2026 18:06";
+window.__BUILT = "01.12.2026 06:59";

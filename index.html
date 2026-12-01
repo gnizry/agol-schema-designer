@@ -211,10 +211,12 @@
   /* ?view=<key>: כל הכלי לצפייה בלבד, מהעותק המפורסם share/<key>/schema.js */
   var view = sim ? '' : (new URLSearchParams(location.search).get('view') || '').replace(/[^A-Za-z0-9_\-]/g, '');
   if (view) { files = ['share/' + view + '/schema.js']; window.__VIEW_ONLY = true; window.__MEDIA_BASE = 'share/' + view + '/'; }
-  files = files.concat(['js/generators.js', 'js/sim.js', 'js/simgen.js', 'js/diagrams.js', 'js/impact.js', 'js/sync.js', 'js/items.js', 'js/discover.js', 'js/mgmt.js', 'js/app.js', 'js/share.js', 'js/specdoc.js', 'js/xlsform.js', 'js/publish.js']);
+  /* גרסה בשם הקובץ: משתנה בכל דקה, כך שדפדפן ו-CDN של GitHub Pages לא מגישים קוד או סכמה ישנים אחרי Push (אין צורך בריענון קשיח) */
+  var V = Math.floor(Date.now() / 60000);
+  files = files.concat(['js/generators.js', 'js/sim.js', 'js/simgen.js', 'js/diagrams.js', 'js/impact.js', 'js/sync.js', 'js/items.js', 'js/discover.js', 'js/mgmt.js', 'js/qboard.js', 'js/app.js', 'js/share.js', 'js/specdoc.js', 'js/xlsform.js', 'js/publish.js']);
   (function next(i) {
     if (i >= files.length) return;
-    var s = document.createElement('script'); s.src = files[i];
+    var s = document.createElement('script'); s.src = files[i] + '?v=' + V;
     s.onload = function () { next(i + 1); };
     s.onerror = function () { console.error('לא נטען: ' + files[i]); next(i + 1); };
     document.body.appendChild(s);
