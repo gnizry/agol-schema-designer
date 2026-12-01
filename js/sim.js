@@ -75,7 +75,7 @@
         if (bot && N > 2) tx = 45 + 340 / (N - 1) / 2 + 15;
         out.push(rect(b.id, x, y, w, h, BOARD), txt(tx || (x + w / 2), y + h / 2 + 5, nb > 1 || N === 0 || bot ? b.label : 'לוח', nb > 3 ? 14 : (bot ? 15 : 18), 'bold'));
       });
-      poles.forEach(function (p, i) { var x = N === 1 ? 215 : 45 + i * (340 / (N - 1)); out.push(rect(p.id, x, bot ? 130 : (N > 2 ? 30 : 60), 30, bot ? 180 : (N > 2 ? 270 : 240), POLE), txt(x + 15, 326, N > 1 ? 'עמוד ' + (i + 1) : 'עמוד', 12)); });
+      poles.forEach(function (p, i) { var x = N === 1 ? 215 : 45 + (N - 1 - i) * (340 / (N - 1)); out.push(rect(p.id, x, bot ? 130 : (N > 2 ? 30 : 60), 30, bot ? 180 : (N > 2 ? 270 : 240), POLE), txt(x + 15, 326, N > 1 ? 'עמוד ' + (i + 1) : 'עמוד', 12)); });
     } else if (poles.length === 1) {
       H = 330; out.push(rect(boards[0] ? boards[0].id : 'BOARD_1', 90, 30, 280, 130, BOARD), rect(poles[0].id, 215, 160, 30, 140, POLE), txt(230, 100, 'לוח', 20, 'bold'), txt(230, 235, poles[0].label, 14, 'normal', '#fff'));
     } else { H = 270; out.push(rect(boards[0] ? boards[0].id : 'BOARD_1', 50, 40, 360, 190, BOARD), txt(230, 145, boards[0] ? boards[0].label : 'לוח', 22, 'bold')); }
