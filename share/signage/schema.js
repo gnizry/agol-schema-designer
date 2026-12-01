@@ -9,7 +9,7 @@ window.SCHEMAS["signage"] = {
     "spatialRefName": "Israel TM Grid (ITM)",
     "source": "אפיון לוגי סקר ניטור שילוט והמסרה — גרסה 0.2 — 29-10-2026",
     "org": "kkl",
-    "board": { "url": "", "people": ["גיא", "אבי"] },
+    "board": { "url": "https://script.google.com/macros/s/AKfycbzfIWqxZk8mVvXtONHkf44N5B_AvtK6CUa119yXEnfx9PJkZ3E_Nv7lP5m1zSMGNXKF/exec", "people": ["גיא", "אבי"] },
     "rules": {
       "minTextLength": 255,
       "domainCodeEqualsLabel": true
@@ -5047,4 +5047,4 @@ window.SCHEMAS["signage"] = {
     ]
   }
 };
-window.__BUILT = "01.12.2026 06:59";
+window.__BUILT = "01.12.2026 07:39";
