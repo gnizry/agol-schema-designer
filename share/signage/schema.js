@@ -1845,8 +1845,7 @@ window.SCHEMAS["signage"] = {
           "category": "רכיב",
           "name": "WingNumber",
           "alias": "מספר כנף",
-          "autoIncrement": true,
-          "autoIncrementWhen": {"f": "ComponentType", "v": "כנף"},
+          "numberFromField": "Direction",
           "uniqueInParent": true,
           "constraintMsg": "מספר הכנף כבר קיים בשלט",
           "type": "SHORT",
@@ -1855,7 +1854,7 @@ window.SCHEMAS["signage"] = {
           "mode": "ידני",
           "visible": "כשהרכיב הוא כנף",
           "open": true,
-          "note": "כמות כנפיים וצירופים מותרים — ממתין לקטלוג.",
+          "note": "מספר הכנף נקבע לפי הכיוון (Q-021, 03/12/2026): 1 = מערב, נגד כיוון השעון (קוד הכיוון ברשימה Direction). כמות כנפיים וצירופים מותרים — ממתין לקטלוג.",
           "rel": {
             "f": "ComponentType",
             "op": "=",
@@ -5036,4 +5035,4 @@ window.SCHEMAS["signage"] = {
     ]
   }
 };
-window.__BUILT = "03.12.2026 13:03";
+window.__BUILT = "03.12.2026 14:24";

@@ -205,7 +205,16 @@
           rep.open.push(where + ': הגבלת ערכים לפי משפחת הדגם (פ-1 ללא כנף, לפי דרישת הלקוח) מוגדרת כ-constraint ולא כסינון הרשימה. שאר הקטלוג חסר.');
         }
       }
-      if (f.autoIncrement) {
+      if (f.numberFromField) {
+        /* מספר לפי שדה אחר: הקוד המספרי (ext) של ערך הרשימה בשדה המקור (Q-021: כנף לפי כיוון, 1 = מערב נגד כיוון השעון). בלי once, כדי שיתעדכן בשינוי הכיוון */
+        const src = e.fields.find((x) => x.name === f.numberFromField), dd = src && src.domain && dom[src.domain];
+        if (dd) {
+          let ex = "''";
+          dd.values.filter((v) => v.ext !== '' && v.ext != null && !isNaN(parseInt(v.ext, 10))).reverse().forEach((v) => { ex = 'if(${' + src.name + '} = ' + lit(v.code) + ', ' + parseInt(v.ext, 10) + ', ' + ex + ')'; });
+          r.calculation = ex;
+          rep.open.push(where + ': מספר לפי ' + src.name + ' (הקוד המספרי ברשימה ' + src.domain + ', Q-021).');
+        }
+      } else if (f.autoIncrement) {
         /* מספור רציף רק בין שורות מהסוג autoIncrementWhen: מפתח W/x לכל שורה, מחרוזת המפתחות מחוץ לחזרה, והמספר = מספר ה-W עד השורה הנוכחית */
         const w = f.autoIncrementWhen;
         if (w && w.f) {
