@@ -25,7 +25,15 @@
     function txt(x, y, t, size, w, fill) { return '<text x="' + x + '" y="' + y + '" font-family="Arial, sans-serif" font-size="' + (size || 14) + '" font-weight="' + (w || 'normal') + '" text-anchor="middle" fill="' + (fill || '#3b2a14') + '" pointer-events="none">' + esc(t) + '</text>'; }
     var poles = parts.filter(function (p) { return p.id.indexOf('POLE') === 0; }), boards = parts.filter(function (p) { return p.id.indexOf('BOARD') === 0; });
     var ACC = { ACC_TL: [36, 70, 48, 18], ACC_TR: [376, 70, 48, 18], ACC_BL: [36, 214, 48, 18], ACC_BR: [376, 214, 48, 18], ACC_T: [200, 166, 60, 16], ACC_B: [200, 268, 60, 16] }, ACCBASE = 'fill="#f6b73c" stroke="#9a6a00" stroke-width="2"';
-    if (m.layout === 'stack') {
+    if (m.layout === 'rock' || m.model === 'P9') {
+      /* פ-9: שלט בצורת טיפה על סלע. הטיפה (הלוח) לחיצה, הסלעים רק רקע */
+      H = 270; var PIN = 'fill="#f4d90f" stroke="#7a5a2a" stroke-width="3"';
+      out.push('<path d="M10 34 C40 12 122 6 172 22 C216 38 252 80 288 108 L168 192 C122 182 58 182 10 178 Z" fill="#7a726b" stroke="#5d554f" stroke-width="2" pointer-events="none"/>',
+        '<path d="M92 214 C108 170 170 140 252 110 C302 92 382 110 422 160 C440 186 450 204 448 234 C420 252 300 262 200 258 C140 256 98 240 92 214 Z" fill="#6f6761" stroke="#57504a" stroke-width="2" pointer-events="none"/>',
+        '<path d="M92 214 C140 236 300 246 448 234 C446 242 440 246 430 250 C330 264 200 266 140 252 C110 244 96 230 92 214 Z" fill="#5a534e" pointer-events="none"/>');
+      out.push(shape(boards[0] ? boards[0].id : 'BOARD_1', 'M240 165 L283 135 A60 60 0 1 1 283 195 Z', PIN, [322, 98, 26]));
+      out.push('<circle cx="335" cy="165" r="44" fill="#0b7a3b" pointer-events="none"/>', '<circle cx="320" cy="174" r="9" fill="none" stroke="#f4d90f" stroke-width="3" pointer-events="none"/>', '<circle cx="352" cy="174" r="9" fill="none" stroke="#f4d90f" stroke-width="3" pointer-events="none"/>', '<path d="M320 174 L330 156 L346 156 L352 174 M330 156 L337 174 M346 156 L349 149" fill="none" stroke="#f4d90f" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>', txt(335, 204, 'לוח', 13, 'bold', '#fde047'));
+    } else if (m.layout === 'stack') {
       var SN = m.slots || 6, SH = 52, top = 44; H = top + SN * SH + 50;
       out.push(txt(230, 20, 'שני צדדים מנוגדים; העמוד באמצע. כל משבצת = פיקטוגרמה', 12, 'normal', '#6b7280'));
       out.push(rect('POLE_1', 196, top - 8, 68, SN * SH + 24, POLE), txt(230, top + SN * SH / 2, 'עמוד', 16, 'bold', '#fff'));
@@ -652,7 +660,7 @@ concat('&lt;table&gt;&lt;tr&gt;${cols.map((f) => '&lt;th&gt;' + f.alias + '&lt;/
     const hz = sg.SafetyHazard && /סכנה/.test(sg.SafetyHazard) && !/^לא/.test(sg.SafetyHazard) ? `<div style="margin-top:8px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:700">${esc(sg.SafetyHazard)}${sg.FaultNotes ? ': ' + esc(sg.FaultNotes) : ''}</div>` : (sg.FaultNotes && sg.SignStatus === 'לא תקין' ? `<div style="margin-top:8px;background:#FEF3C7;border:1px solid #FDE68A;color:#92400E;border-radius:8px;padding:7px 10px;font-size:13px">${esc(sg.FaultNotes)}</div>` : '');
     const vbtn = (t, gid, small) => `<button onclick="SimA.vstart('${esc(t)}','${gid || ''}')" style="cursor:pointer;flex:1;border:0;border-radius:${small ? 7 : 10}px;padding:${small ? '5px 2px' : '10px 4px'};background:${VCOL(t)};color:#fff;font-weight:700;font-size:${small ? 12 : 14}px">${esc(t)}</button>`;
     const actions = M.B ? `<div style="margin-top:12px;font-size:12px;color:#64748B">הוסף ביקור לשלט</div><div style="display:flex;gap:6px;margin-top:4px">${types.map((t) => vbtn(t, '')).join('')}</div><button onclick="SimA.toS123()" style="margin-top:6px;width:100%;cursor:pointer;border:1px dashed #64748B;color:#334155;background:#F8FAFC;border-radius:10px;padding:8px;font-weight:600">ביקור ב-Survey123 (חיבור חלש)</button><button onclick="SimA.editSign()" style="margin-top:6px;width:100%;cursor:pointer;border:1px solid #1E3A8A;color:#1E3A8A;background:#fff;border-radius:10px;padding:8px;font-weight:700">עריכת פרטי שלט</button>` : '';
-    const pk = ['SignContentText', 'LocationDescription', 'RoadName', 'RoadColor', 'PlacementDate', 'MappingDate', 'MapperName', 'NewSignageTheory'], gk = ['DistrictName', 'RegionName', 'GushName', 'ForestName', 'ResponsibleUnit'];
+    const pk = ['SignContentText', 'LocationDescription', 'RoadName', 'RoadColor', 'PlacementDate', 'MappingDate', 'MapperName', 'ReplacedToNewTheory'], gk = ['DistrictName', 'RegionName', 'GushName', 'ForestName', 'ResponsibleUnit'];
     const grid = (ks) => { const r = ks.filter((k) => sg[k]).map((k) => `<div><div style="font-size:11px;color:#64748B">${esc(al(M.main, k))}</div><div style="font-size:13px">${esc(sg[k])}</div></div>`).join(''); return r ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px">${r}</div>` : '<small style="color:#64748B">אין נתונים</small>'; };
     const pm = ['WingNumber', 'Direction', 'Level', 'PictogramCode', 'SupplierName'];
     const partsHtml = M.A ? (parts.map((p) => {
