@@ -99,7 +99,7 @@
   'use strict';
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const uid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })).toUpperCase();
-  const st = { online: true, loc: null, pendingGeo: false, tab: 'flow', flow: 'edit', step: 0, inbox: true, col: {}, drafts: 0, outbox: 0, dlg: false, sent: 0, editId: null, tab0: 's123', variant: 'sign', auto: true, sign: {}, parts: [], visits: [], pi: 0, vi: 0, db: null, sel: null, modal: null, S: null, psi: {}, cv: null, psform: null, pendPart: '' };
+  const st = { online: true, loc: null, pendingGeo: false, tab: 'flow', flow: 'new', step: 0, inbox: true, col: {}, drafts: 0, outbox: 0, dlg: false, sent: 0, editId: null, tab0: 's123', variant: 'sign', auto: true, sign: {}, parts: [], visits: [], pi: 0, vi: 0, db: null, sel: null, modal: null, S: null, psi: {}, cv: null, psform: null, pendPart: '' };
 
   /* ---------- מבנה הסכמה ---------- */
   function model(S) {
@@ -623,7 +623,7 @@ concat('&lt;table&gt;&lt;tr&gt;${cols.map((f) => '&lt;th&gt;' + f.alias + '&lt;/
       ${kind === 'visitfm' ? '' : `<h4>הגדרות נדרשות</h4><ul style="line-height:1.8"><li><label><input type="checkbox" ${st.inbox ? 'checked' : ''} onchange="SimA.inboxSet(this.checked)"> Inbox מופעל בטופס</label></li>${chk(st.flow === 'new' || true, 'הטופס פורסם מעל השכבה/הטבלאות (Repeat לרכיבים, לביקורים)')}${chk(true, 'המשתמש מחובר לאותו Portal ב-Field Maps וב-Survey123')}${chk(true, 'update=true מרענן את ה-Inbox לפני הפתיחה')}</ul>`}
       <p style="color:#64748B;font-size:12px">הערה: פרמטרי הקישור לפי דוגמאות קהילת Esri; לאמת מול התיעוד הרשמי ובגרסת האפליקציה בשטח.</p></div>`;
     const seg = (cur0, items) => `<div class="seg">${items.map(([k, l, on]) => `<button class="${on ? 'on' : ''}" onclick="${k}">${l}</button>`).join('')}</div>`;
-    const modeSeg = seg(0, [["SimA.flowSet('edit')", 'עריכת שלט קיים', st.flow === 'edit'], ["SimA.flowSet('new')", 'הוספת שלט חדש', st.flow === 'new'], ["SimA.flowSet('visit')", 'ביקור: מעקב / פיקוח / טיפול', st.flow === 'visit']]);
+    const modeSeg = seg(0, [["SimA.flowSet('new')", 'הוספת שלט חדש', st.flow === 'new'], ["SimA.flowSet('edit')", 'עריכת שלט קיים', st.flow === 'edit'], ["SimA.flowSet('visit')", 'ביקור: מעקב / פיקוח / טיפול', st.flow === 'visit']]);
     const chanSeg = st.flow === 'visit' ? `<div class="simrow"><span class="simlbl">ערוץ הביקור</span>${seg(0, [["SimA.vch('fm')", 'Field Maps (מומלץ)', st.vch !== 's123'], ["SimA.vch('s123')", 'Survey123 (גיבוי לקליטה חלשה)', st.vch === 's123']])}</div>` : '';
     return `<div class="simcard"><div class="simrow"><span class="simlbl">תרחיש</span>${modeSeg}</div>${chanSeg}${autoFM ? '' : `<div class="simrow"><span class="simlbl">שלבים</span><div class="stepper">${chips}</div></div>`}</div><div class="simgrid"><div class="simphone">${screen}</div><div class="simside">${side}</div></div>`;
   }

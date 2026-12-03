@@ -546,8 +546,8 @@
   const popupBody = (K, ent, rec) => (ent === K.main.name && K.custom ? customContent(K, rec) : fieldList(K, K.E(ent), rec)) + (ent === K.main.name && !K.showRel ? '' : relRows(K, ent, rec));
   /* כפתורי הפעולה בראש הפופאפ ב-Field Maps (אין עיפרון בכותרת): עריכה והעתקה רק כשהעריכה במפה מופעלת. הפריסה גמישה: אופקית או אנכית לפי גודל הטקסט במכשיר */
   const popupActs = (K, ent, gid) => {
-    const b = (icn, l, on) => `<button onclick="${on}" style="flex:1 1 150px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#EBEBEC;border:0;border-radius:10px;padding:12px 14px;font:inherit;font-size:15px;color:${FM.blue};cursor:pointer"><span>${l}</span>${ic(icn, 20, FM.blue)}</button>`;
-    return `<div style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;background:#F3F3F3;border-bottom:1px solid ${FM.line}">${K.editing ? b('edit', 'עריכה', `SimG.edit('${ent}','${gid}')`) + (ent === K.main.name ? b('copy', 'העתקה', "SimG.note('העתקה: יוצר ישות חדשה עם אותם ערכים')") : '') : ''}${b('link', 'קישור', "SimG.note('קישור: העתקת קישור עומק לישות')")}${b('more', 'עוד', "SimG.note('עוד: ניווט, מצפן, מחיקה')")}</div>`;
+    const b = (icn, l, on, red) => `<button onclick="${on}" style="flex:1 1 150px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#EBEBEC;border:0;border-radius:10px;padding:12px 14px;font:inherit;font-size:15px;color:${red ? FM.red : FM.blue};cursor:pointer"><span>${l}</span>${ic(icn, 20, red ? FM.red : FM.blue)}</button>`;
+    return `<div style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;background:#F3F3F3;border-bottom:1px solid ${FM.line}">${K.editing ? b('edit', 'עריכה', `SimG.edit('${ent}','${gid}')`) + (ent === K.main.name ? b('copy', 'העתק', "SimG.note('העתק: יוצר ישות חדשה עם אותם ערכים')") : '') : ''}${K.relsOf(ent).length ? b('link', 'קשור', `SimG.related('${ent}','${gid}')`) : ''}${ent !== K.main.name && K.sim.deleting !== false ? b('trash', 'מחק', `SimG.delAsk('${ent}','${gid}')`, true) : ''}${b('more', 'עוד', "SimG.note('עוד: ניווט, מצפן, מחיקה')")}</div>`;
   };
 
   /* ---------- מסכים ---------- */
@@ -568,12 +568,17 @@
       body = `${mapSvg(K, true)}<div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.3);padding:6px 12px;font-size:13px;white-space:nowrap">${hint}</div>${kind === 'point' ? '' : `<div style="position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid ${FM.line};display:flex;justify-content:space-around;padding:6px 0 10px">${[['undo', 'בטל', 'SimG.skUndo()'], ['trash', 'נקה', 'SimG.skClear()'], ['gps', 'מיקומי', 'SimG.skGps()']].map(([ic0, l, on]) => `<button onclick="${on}" style="background:none;border:0;color:${FM.text};display:flex;flex-direction:column;align-items:center;font:inherit;font-size:11px;cursor:pointer">${ic(ic0, 22)}${l}</button>`).join('')}</div>`}`;
     } else if (n.s === 'form') {
       const ent = K.E(n.ent), up = n.parent ? findRec(n.parentEnt, n.parent) : null, miss = g.showReq ? missing(ent, n.vals, up || {}, n.isNew) : [];
-      head = bar(textBtn('ביטול', 'SimG.back()'), (n.isNew ? esc(ent.alias) + ' חדש' : 'עריכת ' + esc(ent.alias)), textBtn(n.isNew ? 'שלח' : 'עדכן', 'SimG.save()', FM.blue, true), up ? 'קשור ל' + esc(display(K, n.parentEnt, up)) : '');
+      head = bar(textBtn('ביטול', 'SimG.back()'), (n.isNew ? esc(ent.alias) + ' חדש' : 'עריכת ' + esc(ent.alias)), textBtn('שלח', 'SimG.save()', FM.blue, true), up ? 'קשור ל' + esc(display(K, n.parentEnt, up)) : '');
       body = `<div data-sb style="position:absolute;inset:0;overflow:auto;background:${FM.bg};padding-top:8px">${miss.length ? `<div style="margin:0 12px 8px;padding:10px 12px;border-radius:4px;background:#FCE9E7;color:${FM.red};font-size:13px">יש ${miss.length} שדות חובה ריקים: ${esc(miss.join(', '))}</div>` : ''}${formGroups(K, ent, n.vals, up || {}, n.isNew)}${!n.isNew ? `<div style="background:#fff;border-top:1px solid ${FM.line};border-bottom:1px solid ${FM.line};margin-top:8px"><button onclick="SimG.del()" style="width:100%;background:none;border:0;color:${FM.red};font:inherit;font-size:15px;padding:14px;cursor:pointer">מחק</button></div>` : ''}<div style="height:30px"></div></div>`;
     } else if (n.s === 'popup' && findRec(n.ent, n.gid)) {
       const r = findRec(n.ent, n.gid), isMain = n.ent === K.main.name;
       head = bar(isMain ? iconBtn('close', 'SimG.closePopup()', 'סגור') : iconBtn('back', 'SimG.back()', 'חזרה'), esc(display(K, n.ent, r)), '', esc(K.E(n.ent).alias));
-      body = `<div data-sb style="position:absolute;inset:0;overflow:auto;background:#fff">${popupActs(K, n.ent, n.gid)}${popupBody(K, n.ent, r)}<div style="height:24px"></div></div>`;
+      const dq = g.delAsk && g.delAsk.gid === n.gid ? `<div style="position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:8;display:flex;align-items:center;justify-content:center;padding:24px"><div dir="rtl" style="background:#fff;border-radius:14px;padding:18px 18px 8px;width:100%;text-align:right"><div style="font-size:17px;font-weight:700">למחוק את הרשומה?</div><div style="font-size:14px;color:${FM.sub};margin-top:6px">${esc(display(K, n.ent, r))} (${esc(K.E(n.ent).alias)}). הפעולה אינה הפיכה.</div><div style="display:flex;justify-content:flex-end;gap:6px;margin-top:12px;border-top:1px solid ${FM.line}"><button onclick="SimG.delCancel()" style="border:0;background:none;color:${FM.blue};font:inherit;font-size:16px;padding:12px 14px;cursor:pointer">ביטול</button><button onclick="SimG.delGo()" style="border:0;background:none;color:${FM.red};font:inherit;font-size:16px;font-weight:700;padding:12px 14px;cursor:pointer">מחק</button></div></div></div>` : '';
+      body = `<div data-sb style="position:absolute;inset:0;overflow:auto;background:#fff">${popupActs(K, n.ent, n.gid)}${popupBody(K, n.ent, r)}<div style="height:24px"></div></div>${dq}`;
+    } else if (n.s === 'related' && findRec(n.ent, n.gid)) {
+      const r = findRec(n.ent, n.gid);
+      head = bar(iconBtn('back', 'SimG.back()', 'חזרה'), 'רשומות קשורות', '', esc(display(K, n.ent, r)));
+      body = `<div data-sb style="position:absolute;inset:0;overflow:auto;background:#fff">${relRows(K, n.ent, r)}<div style="height:24px"></div></div>`;
     } else if (n.s === 'list') {
       const rel = K.S.relationships.find((x) => x.name === n.rel), par = findRec(rel.origin, n.gid), list = par ? kidsOf(rel, par).slice().reverse() : [];
       head = bar(iconBtn('back', 'SimG.back()', 'חזרה'), esc(K.E(rel.destination).alias), '', par ? esc(display(K, rel.origin, par)) : '');
@@ -595,6 +600,7 @@
     sketch: 'מיקום הישות: נקודה מתחילה במיקום ה-GPS. קו ופוליגון: כל הקשה מוסיפה קודקוד. "הבא" פותח את הטופס.',
     form: 'טופס Field Maps: קבוצות שנפתחות ונסגרות, ⚡ לשדה מחושב (Arcade), כוכבית לשדה חובה. אי אפשר לשלוח כשחסר שדה חובה.',
     popup: 'פופאפ: כפתורי פעולה בראש הפופאפ (עריכה והעתקה רק כשהעריכה במפה מופעלת; הפריסה אופקית או אנכית לפי גודל הטקסט במכשיר), תוכן הפופאפ, ורשומות קשורות בתחתית (אפשר להסתיר).',
+    related: 'כפתור "קשור": רשימת הטבלאות המקושרות לרשומה. בחירת טבלה (למשל תשתיות ורכיבים) פותחת את רשומותיה, ומשם אפשר לבחור רכיב ולמחוק אותו בכפתור "מחק" (הדרך היחידה למחוק רכיב).',
     list: 'רשימת הרשומות הקשורות. ה-+ מוסיף רשומה שכבר מקושרת לרשומת האב.',
   };
   function fmTab(K) {
@@ -702,10 +708,21 @@
       if (f.ent !== K.main.name) fromKid(K, ent, saved);
       else K.relsOf(f.ent).forEach((rel) => kidsOf(rel, saved).forEach((k) => autoFill(K, K.E(rel.destination), k, saved, false)));
       if (f.isNew && K.kid && f.ent === K.kid.name && K.sim.rich) g.openVisit = saved.GlobalID;
-      commit(); toast(g.online ? (f.isNew ? 'נשלח' : 'עודכן') : 'נשמר במכשיר, ממתין לסנכרון');
+      commit(); toast(g.online ? 'נשלח' : 'נשמר במכשיר, ממתין לסנכרון');
       g.nav.pop(); g.showReq = false;
       if (f.isNew && f.ent === K.main.name) { g.nav = [{ s: 'map' }]; g.sel = rows(K.main.name).length - 1; }
       rr();
+    },
+    related(ent, gid) { g.nav.push({ s: 'related', ent, gid }); rr(); },
+    delAsk(ent, gid) { g.delAsk = { ent, gid }; rr(); },
+    delCancel() { g.delAsk = null; rr(); },
+    delGo() {
+      const K = K0(), d = g.delAsk; g.delAsk = null;
+      if (!d) return;
+      if (g.ext && g.ext.ro) { toast('בתרחיש הזה הפעולה אינה פעילה'); rr(); return; }
+      const rec = findRec(d.ent, d.gid), drop = (ent, r) => { K.relsOf(ent).forEach((rel) => kidsOf(rel, r).forEach((k) => drop(rel.destination, k))); const a = rows(ent); const i = a.indexOf(r); if (i >= 0) a.splice(i, 1); };
+      if (rec) { drop(d.ent, rec); commit(); toast('נמחק'); }
+      g.nav.pop(); rr();
     },
     closeVisit() { g.openVisit = null; rr(); },
     setVals(ent, gid, js) { if (g.ext && g.ext.ro) { toast('בתרחיש הזה הפעולה אינה פעילה'); rr(); return; } const r = findRec(ent, gid), o = JSON.parse(decodeURIComponent(js)); if (r) { Object.assign(r, o); commit(); toast('עודכן סיווג בטיחותי'); } rr(); },
