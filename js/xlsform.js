@@ -324,7 +324,9 @@
             /* listFn (פונקציה ב-repeats.js): מחזירה טקסט קריא של הכפילויות (ריק = אין); ההודעה מציגה אותו */
             const info = k.name + '_dupinfo_' + d.field;
             row({ type: 'calculate', name: info, label: '', calculation: "pulldata('@javascript', 'repeats.js', '" + d.listFn + "', ${" + k.name + '_dupkey_' + d.field + '})', 'bind::esri:fieldType': 'null' });
-            row({ type: 'note', name: k.name + '_dup_' + d.field, label: '<font color="red">' + d.msg + ': ${' + info + '}</font>', relevant: '${' + info + "} != ''" });
+            /* d.block: חסימת שליחה. שדה טקסט קריאה-בלבד וחובה, שמוצג (relevant) רק כשיש כפילות: ריק וחובה = הטופס לא נשלח עד שהכפילות תוסר (מחיקת השורה הכפולה) */
+            if (d.block) row({ type: 'text', name: k.name + '_dup_' + d.field, label: '<font color="red">' + d.msg + ': ${' + info + '}</font>', required: 'yes', required_message: d.blockMsg || 'לא ניתן לשלוח את הטופס: יש למחוק או לתקן את השורה הכפולה', readonly: 'yes', relevant: '${' + info + "} != ''", 'bind::esri:fieldType': 'null' });
+            else row({ type: 'note', name: k.name + '_dup_' + d.field, label: '<font color="red">' + d.msg + ': ${' + info + '}</font>', relevant: '${' + info + "} != ''" });
           } else row({ type: 'note', name: k.name + '_dup_' + d.field, label: '<font color="red">' + d.msg + '</font>', relevant: "not(pulldata('@javascript', 'repeats.js', 'distinctCheck', ${" + (d.keyExpr ? k.name + '_dupkey_' + d.field : d.field) + "}))" });
           rep.open.push(k.name + '.' + d.field + ': התראת כפילות דרך pulldata("@javascript","repeats.js","distinctCheck") (הקובץ repeats.js בתיקיית scripts של הסקר). Q-025: התראה או constraint.');
         });

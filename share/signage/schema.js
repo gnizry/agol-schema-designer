@@ -5304,7 +5304,9 @@ window.SCHEMAS["signage"] = {
             "field": "WingNumber",
             "keyExpr": "if(${WingNumber} != '', concat(if(${Level} != '', ${Level}, substr(${part_key}, 2, 3)), '|', ${WingNumber}, '|', ${Direction}), '')",
             "listFn": "dupKeys",
-            "msg": "שים לב, אותו מספר כנף נרשם יותר מפעם אחת באותה רמה"
+            "block": true,
+            "blockMsg": "לא ניתן לשלוח: אותו מספר כנף נרשם יותר מפעם אחת באותה רמה. יש למחוק או לתקן את השורה הכפולה",
+            "msg": "אותו מספר כנף נרשם יותר מפעם אחת באותה רמה"
           },
           {
             "repeat": "SignParts",
@@ -6774,4 +6776,4 @@ window.SCHEMAS["signage"] = {
     ]
   }
 };
-window.__BUILT = "08.12.2026 08:55";
+window.__BUILT = "08.12.2026 14:13";
