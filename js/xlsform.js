@@ -67,8 +67,13 @@
       return out;
     };
     const imModelIs = (m) => '${ModelCode}=' + lit(m.model);
-    function imInRowExpr(field) {
-      /* ביטוי לשדה בתוך השורה לפי מזהה הרכיב (part_id): סוג / רמה / כיוון */
+    /* עריכה עם רכיבים קיימים (OPT.existingParts = { parentUrl, childUrl, parentKey, childFk }): ה-repeat כולל גם את הרכיבים הקיימים בשירות.
+       PartsOld = מספר הרכיבים הקיימים (שאילתת @layer), השורות החדשות הן אחרי הקיימות (position > PartsOld), ו-part_key = part_id לשורה חדשה, PartCode לקיימת */
+    const EP = OPT.existingParts && OPT.existingParts.parentUrl && OPT.existingParts.childUrl ? OPT.existingParts : null;
+    const PK = EP ? 'part_key' : 'part_id';
+    function imInRowExpr(field) { const x = imInRowExpr0(field); return x && EP ? x.split('${part_id}').join('${part_key}') : x; }
+    function imInRowExpr0(field) {
+      /* ביטוי לשדה בתוך השורה לפי מזהה הרכיב (part_id / part_key בעריכה): סוג / רמה / כיוון */
       const all = []; IM.forEach((m) => imParts(m).forEach((x) => { if (!all.some((y) => y.id === x.id)) all.push(x); }));
       if (field === 'ComponentType') {
         const groups = {}; all.forEach((x) => { const seg = x.id.split('_')[0]; (groups[seg] = groups[seg] || { type: x.type, ids: [] }).ids.push(x.id); });
@@ -233,9 +238,12 @@
         if (ex) {
           r.calculation = ex;
           if (f.name === 'ComponentType') {
-            const sel = (m) => { const fs_ = imFields(m); let off = '', e = ''; const parts = fs_.map((f, i) => { const o = off; off += ' - count-selected(${Parts_' + f.key + '})'; return { f, o, cum: fs_.slice(0, i + 1).map((g) => 'count-selected(${Parts_' + g.key + '})').join(' + ') }; }); parts.slice().reverse().forEach((p, i) => { const at = 'selected-at(${Parts_' + p.f.key + '}, position(..) - 1' + p.o + ')'; e = i === 0 ? at : 'if(position(..) <= ' + p.cum + ', ' + at + ', ' + e + ')'; }); return e; };
+            const OLD = EP ? ' - ${PartsOld}' : '';
+            const sel = (m) => { const fs_ = imFields(m); let off = '', e = ''; const parts = fs_.map((f, i) => { const o = off; off += ' - count-selected(${Parts_' + f.key + '})'; return { f, o, cum: fs_.slice(0, i + 1).map((g) => 'count-selected(${Parts_' + g.key + '})').join(' + ') }; }); parts.slice().reverse().forEach((p, i) => { const at = 'selected-at(${Parts_' + p.f.key + '}, position(..) - 1' + OLD + p.o + ')'; e = i === 0 ? at : 'if(position(..)' + OLD + ' <= ' + p.cum + ', ' + at + ', ' + e + ')'; }); return e; };
             const chain = IM.map((m) => 'if(' + imModelIs(m) + ', ' + sel(m) + ', ').join('') + "''" + IM.map(() => ')').join('');
-            r._pre = (r._pre || []).concat([{ type: 'calculate', name: 'part_id', label: '', calculation: "if(position(..) <= int(${PartsMapCount}), " + chain + ", '')", 'bind::esri:fieldType': 'null' }]);
+            const pre = [{ type: 'calculate', name: 'part_id', label: '', calculation: (EP ? 'if(position(..) > ${PartsOld} and position(..) <= ${PartsOld} + int(${PartsMapCount}), ' : 'if(position(..) <= int(${PartsMapCount}), ') + chain + ", '')", 'bind::esri:fieldType': 'null' }];
+            if (EP) pre.push({ type: 'calculate', name: 'part_key', label: '', calculation: "if(${part_id} != '', ${part_id}, ${PartCode})", 'bind::esri:fieldType': 'null' });
+            r._pre = (r._pre || []).concat(pre);
           }
         }
       }
@@ -277,10 +285,16 @@
         const hasIM = IM.length && k.name === (OPT.imageMapParent || 'SignParts');
         if (ST) row({ type: 'begin_group', name: 'g_' + k.name, label: withSum(withCnt(st.label.replace(/<span style="font-weight:normal[^"]*">[^<]*<\/span>/, ''))), appearance: collapsed ? 'compact' : '', relevant: visitsEditOnly ? EDIT_MODE : '', 'body::esri:style': st.style || '' });
         if (hasIM) {
-          IM.forEach((m) => imFields(m).forEach((f) => row({ type: 'select_multiple Parts_' + f.key, name: 'Parts_' + f.key, label: 'סמן בציור את רכיבי השלט' + (f.lvl ? ' – רמה ' + f.lvl : ''), hint: 'לחיצה על רכיב בציור מסמנת אותו. לכל רכיב שסומן נוצרת שורה.', appearance: 'image-map', relevant: imModelIs(m), 'media::image': f.svg, 'bind::esri:fieldType': 'null' })));
+          if (EP) {
+            const sv = (u, q, w) => "pulldata('@layer', 'getValue', '" + q + "', concat('" + u + "?t=', now()" + (q === 'attributes.TotalCount' ? ", '&outStatistics=[{\"statisticType\":\"count\",\"onStatisticField\":\"OBJECTID\",\"outStatisticFieldName\":\"TotalCount\"}]'" : '') + '), ' + w + ')';
+            row({ type: 'calculate', name: 'PartsParentGid', label: '', calculation: "if(" + EDIT_MODE + " and ${" + EP.parentKey + "} != '', " + sv(EP.parentUrl, 'attributes.GlobalID', "concat('" + EP.parentKey + "=', \"'\", ${" + EP.parentKey + '}, "\'")') + ", '')", 'bind::esri:fieldType': 'null' });
+            row({ type: 'calculate', name: 'PartsOld', label: '', calculation: "if(${PartsParentGid} != '', int(" + sv(EP.childUrl, 'attributes.TotalCount', "concat('" + EP.childFk + "=', \"'\", ${PartsParentGid}, \"'\")") + '), 0)', 'bind::esri:fieldType': 'null' });
+            row({ type: 'note', name: 'PartsEditWarn', label: 'שים לב: בעריכה, אחרי שסימנת רכיב בציור אי אפשר לבטל את הסימון. אם סימנת בטעות – צא בלי לשמור ופתח את הטופס מחדש.', relevant: EDIT_MODE, 'bind::esri:fieldType': 'null' });
+          }
+          IM.forEach((m) => imFields(m).forEach((f) => row({ type: 'select_multiple Parts_' + f.key, name: 'Parts_' + f.key, label: 'סמן בציור את רכיבי השלט' + (f.lvl ? ' – רמה ' + f.lvl : ''), hint: 'לחיצה על רכיב בציור מסמנת אותו. לכל רכיב שסומן נוצרת שורה' + (EP ? ' חדשה (רכיבים שכבר רשומים בשלט אינם מסומנים בציור, ואין לסמן אותם שוב).' : '.'), appearance: 'image-map', relevant: imModelIs(m), 'media::image': f.svg, 'bind::esri:fieldType': 'null' })));
           row({ type: 'calculate', name: 'PartsMapCount', label: '', calculation: IM.map((m) => 'if(' + imModelIs(m) + ', ' + imFields(m).map((f) => 'count-selected(${Parts_' + f.key + '})').join(' + ') + ', ').join('') + '0' + IM.map(() => ')').join(''), 'bind::esri:fieldType': 'null' });
-          row({ type: 'calculate', name: 'PartsTotal', label: '', calculation: "int(${PartsMapCount})", 'bind::esri:fieldType': 'null' });
-          row({ type: 'note', name: 'PartsNote', label: 'רכיבים שסומנו: ${PartsMapCount}.', relevant: '${PartsTotal} > 0', 'bind::esri:fieldType': 'null' });
+          row({ type: 'calculate', name: 'PartsTotal', label: '', calculation: EP ? 'int(${PartsOld}) + int(${PartsMapCount})' : "int(${PartsMapCount})", 'bind::esri:fieldType': 'null' });
+          row({ type: 'note', name: 'PartsNote', label: EP ? 'רכיבים חדשים שסומנו: ${PartsMapCount}. כדי לשלוח את הטופס יש לדפדף ברשימה שמתחת עד לרכיבים החדשים (השורות האחרונות) ולוודא שהם מלאים.' : 'רכיבים שסומנו: ${PartsMapCount}.', relevant: EP ? '${PartsMapCount} > 0' : '${PartsTotal} > 0', 'bind::esri:fieldType': 'null' });
           rep.open.push(k.name + ': ' + IM.length + ' דגמים עם ציור לבחירת רכיבים (appearance=image-map, קבצי SVG בתיקיית media של הסקר: ' + IM.map((m) => m.svg).join(', ') + '). מספר השורות קבוע (repeat_count = PartsTotal = מספר הרכיבים שסומנו בציור); אין שדה "כמות רכיבים נוספים" (הוסר 24/11 לבקשת אבי קיי). שורות לפי סדר הלחיצה. image-map אינו נתמך באפליקציית הווב. הציורים לפי ספר השילוט, טיוטה עד קטלוג הרכיבים של הלקוח.');
         }
         row({ type: 'begin_repeat', name: k.name, repeat_count: hasIM ? '${PartsTotal}' : '', label: ST ? '<span style="font-weight:normal;font-size:small;color:#6b7280">רשימה (+ הוספה)</span>' : withSum(withCnt(st.label)), appearance: [!ST && collapsed ? 'compact' : '', minimal ? 'minimal' : ''].filter(Boolean).join(' '), relevant: !ST && visitsEditOnly ? EDIT_MODE : '', 'body::esri:style': st.style || '' });
@@ -294,6 +308,8 @@
           const cols = ST.cols.slice().reverse();
           row({ type: 'calculate', name: k.name + '_row', label: 'שורת סיכום', calculation: "concat('<tr>', " + cols.map(cell).join(', ') + ", " + ZB + "' style=\"text-align:center;\">&nbsp;', position(..), '&nbsp;</td>', '</tr>')", 'bind::esri:fieldType': 'null' });
         }
+        /* מפתח כפילות מורכב (duplicateWarnings[].keyExpr): הבדיקה על המפתח ולא על השדה לבדו, למשל מספר כנף + רמה (אותו מספר ברמות שונות תקין) */
+        (OPT.duplicateWarnings || []).filter((d) => d.repeat === k.name && d.keyExpr).forEach((d) => row({ type: 'calculate', name: k.name + '_dupkey_' + d.field, label: '', calculation: d.keyExpr, 'bind::esri:fieldType': 'null' }));
         row({ type: 'end_repeat', name: '', label: '' });
         if (keyed[k.name]) row({ type: 'calculate', name: k.name + '_keys', label: 'מפתחות שורות', calculation: "join('', ${" + k.name + "_key})", 'bind::esri:fieldType': 'null' });
         if (ST) {
@@ -302,8 +318,14 @@
           row({ type: 'calculate', name: k.name + '_table', label: 'טבלת סיכום', calculation: "if(count(${" + k.name + "}) > 0, concat('<div style=\"width:100%; text-align:center; direction:rtl;\">', '<h3 style=\"text-align:center; color:#1F5A52;\">" + ST.title + "</h3>', '<table border=\"1\" bordercolor=\"#7fa99b\" cellspacing=\"0\" cellpadding=\"0\" width=\"100%\">', '<tr>', " + heads + ", '</tr>', join('', ${" + k.name + "_row}), '</table></div>'), '')", 'bind::esri:fieldType': 'null' });
           row({ type: 'note', name: k.name + '_table_note', label: '${' + k.name + '_table}', relevant: "count(${" + k.name + "}) > 0" });
         }
-        (OPT.duplicateWarnings || []).filter((d) => d.repeat === k.name).forEach((d) => {
-          row({ type: 'note', name: k.name + '_dup_' + d.field, label: '<font color="red">' + d.msg + '</font>', relevant: "not(pulldata('@javascript', 'repeats.js', 'distinctCheck', ${" + d.field + "}))" });
+        /* בעריכה עם רכיבים קיימים אזהרת כפילות PartCode מוסתרת: PartCode של שורה קיימת מתחשב מחדש כריק ויגרום להתראת שווא (כמו בטופס שפורסם) */
+        (OPT.duplicateWarnings || []).filter((d) => d.repeat === k.name && !(EP && hasIM && d.field === 'PartCode')).forEach((d) => {
+          if (d.keyExpr && d.listFn) {
+            /* listFn (פונקציה ב-repeats.js): מחזירה טקסט קריא של הכפילויות (ריק = אין); ההודעה מציגה אותו */
+            const info = k.name + '_dupinfo_' + d.field;
+            row({ type: 'calculate', name: info, label: '', calculation: "pulldata('@javascript', 'repeats.js', '" + d.listFn + "', ${" + k.name + '_dupkey_' + d.field + '})', 'bind::esri:fieldType': 'null' });
+            row({ type: 'note', name: k.name + '_dup_' + d.field, label: '<font color="red">' + d.msg + ': ${' + info + '}</font>', relevant: '${' + info + "} != ''" });
+          } else row({ type: 'note', name: k.name + '_dup_' + d.field, label: '<font color="red">' + d.msg + '</font>', relevant: "not(pulldata('@javascript', 'repeats.js', 'distinctCheck', ${" + (d.keyExpr ? k.name + '_dupkey_' + d.field : d.field) + "}))" });
           rep.open.push(k.name + '.' + d.field + ': התראת כפילות דרך pulldata("@javascript","repeats.js","distinctCheck") (הקובץ repeats.js בתיקיית scripts של הסקר). Q-025: התראה או constraint.');
         });
         if (ST) row({ type: 'end_group', name: '', label: '' });

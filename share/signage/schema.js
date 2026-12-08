@@ -5219,6 +5219,12 @@ window.SCHEMAS["signage"] = {
         "editRepeats": [
           "SignParts"
         ],
+        "existingParts": {
+          "parentUrl": "https://services2.arcgis.com/utNNrmXb4IZOLXXs/arcgis/rest/services/ForestSignageTest/FeatureServer/0",
+          "childUrl": "https://services2.arcgis.com/utNNrmXb4IZOLXXs/arcgis/rest/services/ForestSignageTest/FeatureServer/1",
+          "parentKey": "SignID",
+          "childFk": "ParentGlobalID"
+        },
         "visitLockPast": false,
         "scenarios": true,
         "groupRelevant": {
@@ -5296,7 +5302,9 @@ window.SCHEMAS["signage"] = {
           {
             "repeat": "SignParts",
             "field": "WingNumber",
-            "msg": "שים לב, מספר כנף אחד לפחות נרשם יותר מפעם אחת!"
+            "keyExpr": "if(${WingNumber} != '', concat(if(${Level} != '', ${Level}, substr(${part_key}, 2, 3)), '|', ${WingNumber}, '|', ${Direction}), '')",
+            "listFn": "dupKeys",
+            "msg": "שים לב, אותו מספר כנף נרשם יותר מפעם אחת באותה רמה"
           },
           {
             "repeat": "SignParts",
@@ -6766,4 +6774,4 @@ window.SCHEMAS["signage"] = {
     ]
   }
 };
-window.__BUILT = "03.12.2026 17:20";
+window.__BUILT = "08.12.2026 08:55";
