@@ -153,7 +153,7 @@
     #menu-pop[hidden] { display:none; }
     #menu-pop button { text-align:start; border:0; background:transparent; width:100%; }
     #menu-pop button:hover { background:#F1F5F9; }
-    body.viewonly #proj, body.viewonly #b-folder, body.viewonly #b-resume, body.viewonly #b-save, body.viewonly #b-new, body.viewonly #b-discover,body.viewonly #b-import, body.viewonly #b-export, body.viewonly #b-reset, body.viewonly #b-publish, body.viewonly #b-agol, body.viewonly #b-share { display:none !important; }
+    body.viewonly #proj, body.viewonly #b-folder, body.viewonly #b-resume, body.viewonly #b-save, body.viewonly #b-new, body.viewonly #b-discover,body.viewonly #b-import, body.viewonly #b-export, body.viewonly #b-reset, body.viewonly #b-publish, body.viewonly #b-agol, body.viewonly #b-extend, body.viewonly #b-share { display:none !important; }
     body.viewonly input:disabled, body.viewonly select:disabled, body.viewonly textarea:disabled { background:#F8FAFC; color:#334155; opacity:1; cursor:default; }
     body.simonly nav, body.simonly .btns { display:none; }
     body.simonly .layout { display:block; }
@@ -183,6 +183,7 @@
       <div id="menu-pop" hidden>
         <button id="b-publish" title="כותב את הסכמה והתמונות לתיקיית האתר; אחרי Push השותפים רואים את כל הכלי בקריאה בלבד בקישור קבוע ומעודכן">🌐 פרסם לשותפים (צפייה בכלי)</button>
         <button id="b-agol" title="יוצר Hosted Feature Layer חדש בארגון ArcGIS Online לפי הסכמה (עם תצוגה מקדימה)">☁ פרסם ל-AGOL…</button>
+        <button id="b-extend" title="מוסיף טבלה מהסכמה לשירות קיים בארגון ומקשר אותה לשכבה, בלי ליצור פריט חדש. רק מוסיף">➕ הוסף טבלה מקושרת לשירות קיים…</button>
         <button id="b-doc-word">📄 מסמך אפיון (Word)</button>
         <button id="b-doc-pdf">📕 מסמך אפיון (PDF)</button>
         <label style="display:flex;gap:6px;align-items:center;padding:4px 10px;font-size:12px;color:#475569;cursor:pointer"><input type="checkbox" id="doc-client"> גרסת לקוח: ללא הערות פנימיות</label>
@@ -213,7 +214,7 @@
   if (view) { files = ['share/' + view + '/schema.js']; window.__VIEW_ONLY = true; window.__MEDIA_BASE = 'share/' + view + '/'; }
   /* גרסה בשם הקובץ: משתנה בכל דקה, כך שדפדפן ו-CDN של GitHub Pages לא מגישים קוד או סכמה ישנים אחרי Push (אין צורך בריענון קשיח) */
   var V = Math.floor(Date.now() / 60000);
-  files = files.concat(['js/generators.js', 'js/sim.js', 'js/simgen.js', 'js/diagrams.js', 'js/impact.js', 'js/sync.js', 'js/items.js', 'js/discover.js', 'js/mgmt.js', 'js/qboard.js', 'js/app.js', 'js/share.js', 'js/specdoc.js', 'js/xlsform.js', 'js/publish.js']);
+  files = files.concat(['js/generators.js', 'js/sim.js', 'js/simgen.js', 'js/diagrams.js', 'js/impact.js', 'js/sync.js', 'js/items.js', 'js/discover.js', 'js/mgmt.js', 'js/qboard.js', 'js/app.js', 'js/share.js', 'js/specdoc.js', 'js/xlsform.js', 'js/publish.js', 'js/extend.js']);
   (function next(i) {
     if (i >= files.length) return;
     var s = document.createElement('script'); s.src = files[i] + '?v=' + V;
