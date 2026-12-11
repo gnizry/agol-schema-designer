@@ -158,6 +158,6 @@
     };
     loginView();
   }
-  window.AgolPub = { buildDefinition, login, publish, open };
+  window.AgolPub = { buildDefinition, login, publish, open, call, norm };
   const b = $('b-agol'); if (b) b.onclick = () => { const p = $('menu-pop'); if (p) p.hidden = true; open(); };
 })();
