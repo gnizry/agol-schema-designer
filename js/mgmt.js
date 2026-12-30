@@ -141,7 +141,7 @@
     }
     return `<details class="card" style="margin-bottom:10px" ${W.result || W.open ? 'open' : ''}><summary style="cursor:pointer;font-weight:700">+ בקשה חדשה עם ניתוח השפעה (אשף)</summary>
       ${row('סוג השינוי', s_('type', Object.keys(I.TYPES).map((k) => [k, I.TYPES[k]])))}
-      ${row('מקור הבקשה', t('source', 'למשל: אבי קיי, פגישה 25/11'))}
+      ${row('מקור הבקשה', t('source', 'למשל: פגישת סטטוס 25/11'))}
       ${form}
       <div style="margin-top:10px"><button class="primary" onclick="A.wzGo()">נתח השפעה</button></div>${out}</details>`;
   }

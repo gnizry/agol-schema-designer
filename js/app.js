@@ -78,14 +78,15 @@
     const errs = issues.filter((i) => i.level === 'error').length;
     const warns = issues.filter((i) => i.level === 'warn').length;
     const open = S.decisions.filter((d) => d.status === 'open').length;
+    const gone = (p) => VIEWONLY && ((S.meta.publicCopy || {}).removed || []).indexOf(p) >= 0; // פרקים פנימיים שלא נכללים בעותק הציבורי
     const MG = window.Mgmt ? Mgmt.counts(S) : { q: null, c: null, h: null };
     const it = (page, idx, label, count, cls) =>
       `<a class="${V.page === page && V.idx === idx ? 'on' : ''}" onclick="A.go('${page}',${idx})"><span>${label}</span>${count == null ? '' : `<span class="cnt ${cls || ''}">${count}</span>`}</a>`;
     $('nav').innerHTML =
       '<h4>ישויות</h4>' + S.entities.map((e, i) => it('entity', i, esc(e.alias) + ' · ' + esc(e.name), e.fields.length)).join('') +
       '<h4>מבנה</h4>' + it('domains', 0, 'דומיינים', Object.keys(S.domains).length) + it('rels', 0, 'קשרים', S.relationships.length) +
-      '<h4>ניהול</h4>' + it('decisions', 0, 'החלטות פתוחות', open) +
-      it('questions', 0, 'שאלות ללקוח', MG.q) + it('plan', 0, 'תוכנית יישום', MG.h == null ? null : MG.h + ' ש׳') + it('changes', 0, 'בקשות שינוי', MG.c) + (VIEWONLY ? '' : it('sync', 0, 'סנכרון מ-AGOL')) +
+      '<h4>ניהול</h4>' + (gone('decisions') ? '' : it('decisions', 0, 'החלטות פתוחות', open)) +
+      (gone('questions') ? (window.QBoard && QBoard.configured(S) ? it('questions', 0, 'שאלות ללקוח') : '') : it('questions', 0, 'שאלות ללקוח', MG.q)) + it('plan', 0, 'תוכנית יישום', MG.h == null ? null : MG.h + ' ש׳') + (gone('changes') ? '' : it('changes', 0, 'בקשות שינוי', MG.c)) + (VIEWONLY ? '' : it('sync', 0, 'סנכרון מ-AGOL')) +
       it('validate', 0, 'בדיקות', errs + warns, errs ? 'err' : '') +
       '<h4>תרשימים</h4>' + it('dg-erd', 0, 'ERD · ישויות וקשרים', S.relationships.length) + it('dg-comp', 0, 'רכיבי הפתרון', window.Diagrams ? Diagrams.count(S).nodes || null : null) + it('dg-flow', 0, 'תהליכים וזרימות', window.Diagrams ? Diagrams.count(S).flows || null : null) +
       '<h4>סימולציה</h4>' + it('sim', 0, 'סימולטור Survey123 / Field Maps') +
@@ -204,7 +205,7 @@
     if (V.page === 'entity' && !S.entities[V.idx]) { V.page = 'dg-comp'; V.idx = 0; } // פרויקט בלי ישויות (למשל ייבוא בלי שירות מתארח)
     renderNav();
     const t = V.page === 'entity' ? esc(S.entities[V.idx].alias) + ' — ' + esc(S.entities[V.idx].name) : TITLES[V.page];
-    let body; try { body = { entity: () => entityPage(V.idx), domains: domainsPage, rels: relsPage, decisions: decisionsPage, questions: () => (window.QBoard && QBoard.enabled(S) ? QBoard.page(S) : (window.QBoard && QBoard.configured(S) && VIEWONLY ? '<div class="card" style="margin-bottom:10px;background:#FFFBEB">לעבודה משותפת על השאלות (תגובות, סטטוס ו-action items) יש לפתוח את הקישור האישי. כאן התצוגה לקריאה בלבד.</div>' : '') + Mgmt.questions(S)), plan: () => Mgmt.plan(S), changes: () => Mgmt.changes(S), sync: () => Sync.page(S), discover: () => Discover.page(S), validate: validatePage, output: outputPage, sim: () => (window.Sim ? Sim.render(S) : ''), 'dg-erd': () => Diagrams.page(S, 'erd'), 'dg-comp': () => Diagrams.page(S, 'comp'), 'dg-flow': () => Diagrams.page(S, 'flow') }[V.page](); } catch (err) { console.error(err); body = '<div style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;border-radius:10px;padding:12px;direction:ltr;text-align:left;white-space:pre-wrap;font:12px monospace"><b>שגיאה בהצגת העמוד</b>\n' + esc(String(err && err.stack || err)) + '</div>'; }
+    let body; try { body = { entity: () => entityPage(V.idx), domains: domainsPage, rels: relsPage, decisions: decisionsPage, questions: () => (window.QBoard && QBoard.enabled(S) ? QBoard.page(S) : VIEWONLY && ((S.meta.publicCopy || {}).removed || []).indexOf('questions') >= 0 ? '<div class="card" style="background:#FFFBEB">השאלות ללקוח לא נכללות בעותק הציבורי. כדי לראות אותן ולעבוד עליהן יש לפתוח את הקישור האישי ללוח.</div>' : (window.QBoard && QBoard.configured(S) && VIEWONLY ? '<div class="card" style="margin-bottom:10px;background:#FFFBEB">לעבודה משותפת על השאלות (תגובות, סטטוס ו-action items) יש לפתוח את הקישור האישי. כאן התצוגה לקריאה בלבד.</div>' : '') + Mgmt.questions(S)), plan: () => Mgmt.plan(S), changes: () => Mgmt.changes(S), sync: () => Sync.page(S), discover: () => Discover.page(S), validate: validatePage, output: outputPage, sim: () => (window.Sim ? Sim.render(S) : ''), 'dg-erd': () => Diagrams.page(S, 'erd'), 'dg-comp': () => Diagrams.page(S, 'comp'), 'dg-flow': () => Diagrams.page(S, 'flow') }[V.page](); } catch (err) { console.error(err); body = '<div style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;border-radius:10px;padding:12px;direction:ltr;text-align:left;white-space:pre-wrap;font:12px monospace"><b>שגיאה בהצגת העמוד</b>\n' + esc(String(err && err.stack || err)) + '</div>'; }
     $('main').innerHTML = `<h2 style="margin:0 0 10px">${t}</h2>` + body;
     if (V.page === 'questions' && window.QBoard && QBoard.enabled(S)) QBoard.after(S);
     else if (VIEWONLY && ['entity', 'domains', 'rels', 'decisions', 'questions', 'plan', 'changes', 'sync', 'validate'].indexOf(V.page) >= 0) { // מצב צפייה: ללא עריכה

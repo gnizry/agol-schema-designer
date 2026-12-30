@@ -76,11 +76,11 @@
     await w.write(data); await w.close();
   }
   /* כותב share/<key>/schema.js ואת תמונות הדגמים (מוקטנות) לתיקיית האתר. השותפים רואים אותן אחרי Push. */
-  async function publishTo(root) {
-    const S = window.__designer.S, key = slug(S.meta.key);
+  async function publishTo(root, names) {
+    const S = window.__designer.S, P = publicCopy(S, names), key = slug(S.meta.key);
     try { await root.getFileHandle('index.html'); await root.getDirectoryHandle('js'); } catch (e) { throw new Error('זו לא תיקיית agol-schema-designer (חסרים index.html ו-js)'); }
     const now = new Date(), built = now.toLocaleDateString('he-IL') + ' ' + now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
-    await writeFile(root, 'share/' + key + '/schema.js', 'window.SCHEMAS = window.SCHEMAS || {};\nwindow.SCHEMAS[' + JSON.stringify(S.meta.key) + '] = ' + JSON.stringify(S, null, 2) + ';\nwindow.__BUILT = ' + JSON.stringify(built) + ';\n');
+    await writeFile(root, 'share/' + key + '/schema.js', 'window.SCHEMAS = window.SCHEMAS || {};\nwindow.SCHEMAS[' + JSON.stringify(S.meta.key) + '] = ' + JSON.stringify(P, null, 2) + ';\nwindow.__BUILT = ' + JSON.stringify(built) + ';\n');
     const rels = new Set(); let n = 0, miss = 0;
     Object.values(S.domains || {}).forEach((d) => (d.values || []).forEach((v) => { if (v.img) rels.add(v.img); }));
     for (const rel of rels) {
@@ -88,12 +88,53 @@
     }
     return { key, url: siteUrl() + '?view=' + encodeURIComponent(key), images: n, missing: miss };
   }
+  /* ---------- עותק ציבורי: ללא מידע פנימי ----------
+     מוציא פרקים פנימיים (שאלות, החלטות, בקשות שינוי), אחראים ורשימת אנשי הלוח, ומחליף שמות בטקסטים. הסכמה המקורית לא משתנה. */
+  const INTERNAL = ['questions', 'decisions', 'changes'];
+  const NAME_SUB = 'הצוות';
+  /* שמות שמופיעים בשדות מובנים: אנשי הלוח, אחראים בתוכנית, ושם מלא בסוגריים במקור של בקשת שינוי */
+  function autoNames(S) {
+    const out = new Set(), add = (v) => String(v || '').split(/[,/+&]/).map((x) => x.trim()).forEach((x) => { if (x.length > 1 && !/לקוח|צוות|קבלן|מנהל/.test(x)) out.add(x); });
+    ((S.meta.board || {}).people || []).forEach(add);
+    ((S.plan || {}).phases || []).forEach((ph) => (ph.items || []).forEach((x) => add(x.owner)));
+    const known = [...out];
+    (S.changes || []).forEach((c) => { const m = /\(([^()]+)\)\s*$/.exec(c.source || ''); if (m && known.some((k) => m[1].indexOf(k + ' ') === 0)) add(m[1]); });
+    return [...out];
+  }
+  const namesKey = (S) => 'share_names_' + S.meta.key;
+  function namesFor(S) {
+    let saved = []; try { saved = JSON.parse(localStorage.getItem(namesKey(S)) || '[]'); } catch (e) { /* */ }
+    return [...new Set(autoNames(S).concat(saved))];
+  }
+  function publicCopy(S, names) {
+    const P = JSON.parse(JSON.stringify(S)), removed = INTERNAL.filter((k) => (P[k] || []).length);
+    INTERNAL.forEach((k) => { P[k] = []; });
+    ((P.plan || {}).phases || []).forEach((ph) => (ph.items || []).forEach((x) => { x.owner = ''; }));
+    if (P.meta.board) P.meta.board = { url: P.meta.board.url };
+    P.meta.publicCopy = { removed };
+    /* השם הארוך קודם; גרש אופציונלי; אותיות שימוש לפני השם נשמרות ("לדנה" -> "לצוות") */
+    const rx = (names || namesFor(S)).slice().sort((a, b) => b.length - a.length).map((n) => new RegExp('(?<![א-תA-Za-z0-9_])([ולבשמהכ]{0,2})' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[׳'’]/g, "[׳'’]?") + '(?![א-תA-Za-z0-9_])', 'g'));
+    const fix = (s) => rx.reduce((t, r) => t.replace(r, (m, p) => p + (/[לבכ]$/.test(p) ? NAME_SUB.replace(/^ה/, '') : NAME_SUB)), s);
+    const walk = (o) => { Object.keys(o).forEach((k) => { if (typeof o[k] === 'string') o[k] = fix(o[k]); else if (o[k] && typeof o[k] === 'object') walk(o[k]); }); };
+    const url = P.meta.board && P.meta.board.url; walk(P); if (url) P.meta.board.url = url;
+    return P;
+  }
   async function publish() {
+    const S = window.__designer.S;
     if (typeof window.showDirectoryPicker !== 'function') throw new Error('נדרש Chrome או Edge');
     let h = null; try { h = await idb('readonly', (st) => st.get('root')); } catch (e) { /* */ }
     if (h && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') h = null;
     if (!h) { h = await window.showDirectoryPicker({ mode: 'readwrite' }); try { await idb('readwrite', (st) => st.put(h, 'root')); } catch (e) { /* */ } }
-    return publishTo(h);
+    const ans = window.prompt('שמות שיוחלפו ב"' + NAME_SUB + '" בעותק הציבורי (מופרדים בפסיק). שאלות, החלטות ובקשות שינוי לא נכללות בו.', namesFor(S).join(', '));
+    if (ans === null) { const e = new Error('בוטל'); e.name = 'AbortError'; throw e; }
+    const names = ans.split(',').map((x) => x.trim()).filter(Boolean);
+    try { localStorage.setItem(namesKey(S), JSON.stringify(names)); } catch (e) { /* */ }
+    /* לוח שאלות משותף: הנוסח עובר לגיליון המוגן לפני שהוא יורד מהעותק הציבורי. אם זה נכשל, לא מפרסמים */
+    let board = 0;
+    if (window.QBoard && QBoard.configured(S) && (S.questions || []).length) {
+      try { board = await QBoard.sync(S, (i, n) => toast('מעדכן את לוח השאלות: ' + i + ' מתוך ' + n)); } catch (e) { throw new Error('לוח השאלות לא עודכן, ולכן שום דבר לא פורסם. ' + (e.message || e)); }
+    }
+    return Object.assign(await publishTo(h, names), { board });
   }
   const jsonEmbed = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   async function build() {
@@ -117,17 +158,17 @@
     const links = [...document.querySelectorAll('head link[rel=stylesheet],head link[rel=preconnect]')].map((l) => l.outerHTML).join('\n');
     const header = document.querySelector('header').outerHTML.replace(/<small id="subtitle">[\s\S]*?<\/small>/, '<small id="subtitle"></small>');
     const code = src.map((t) => '<script>\n' + t.replace(/<\/script/gi, '<\\/script') + '\n</script>').join('\n');
-    const html = '<!DOCTYPE html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>סימולטור · ' + esc(S.meta.title || S.meta.key) + '</title>\n' + links + '\n<style>\n' + css + '\n</style>\n</head>\n<body>\n' + header + '\n<div class="layout"><nav id="nav"></nav><main id="main"></main></div>\n<div id="toast"></div>\n<script>\nwindow.__SIM_ONLY = true; window.__BUILT = ' + jsonEmbed(built) + '; window.__MEDIA = ' + jsonEmbed(media) + ';\nwindow.SCHEMAS = window.SCHEMAS || {}; window.SCHEMAS[' + jsonEmbed(S.meta.key) + '] = ' + jsonEmbed(S) + ';\n</script>\n' + code + '\n</body>\n</html>\n';
+    const html = '<!DOCTYPE html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>סימולטור · ' + esc(S.meta.title || S.meta.key) + '</title>\n' + links + '\n<style>\n' + css + '\n</style>\n</head>\n<body>\n' + header + '\n<div class="layout"><nav id="nav"></nav><main id="main"></main></div>\n<div id="toast"></div>\n<script>\nwindow.__SIM_ONLY = true; window.__BUILT = ' + jsonEmbed(built) + '; window.__MEDIA = ' + jsonEmbed(media) + ';\nwindow.SCHEMAS = window.SCHEMAS || {}; window.SCHEMAS[' + jsonEmbed(S.meta.key) + '] = ' + jsonEmbed(publicCopy(S)) + ';\n</script>\n' + code + '\n</body>\n</html>\n';
     return { html, name: 'simulator-' + slug(S.meta.key) + '-v' + (S.meta.version || 1) + '.html', images: Object.keys(media).length, missing: miss, kb: Math.round(html.length / 1024) };
   }
-  window.Share = { build, publishTo };
+  window.Share = { build, publishTo, publicCopy, namesFor };
   const bp = $('b-publish');
   if (bp) bp.onclick = async () => {
     bp.disabled = true;
     try {
       const r = await publish();
       try { await navigator.clipboard.writeText(r.url); } catch (e) { /* */ }
-      toast('נכתב ל-share/' + r.key + ' (' + r.images + ' תמונות' + (r.missing ? ', ' + r.missing + ' לא נטענו: פתח את תיקיית הפרויקט לפני הפרסום' : '') + '). עכשיו Commit ו-Push ב-GitHub Desktop. הקישור הועתק: ' + r.url);
+      toast('נכתב ל-share/' + r.key + ' (' + r.images + ' תמונות' + (r.missing ? ', ' + r.missing + ' לא נטענו: פתח את תיקיית הפרויקט לפני הפרסום' : '') + (r.board ? ', ' + r.board + ' שאלות עודכנו בלוח' : '') + '). עכשיו Commit ו-Push ב-GitHub Desktop. הקישור הועתק: ' + r.url);
     } catch (e) { if (e.name !== 'AbortError') toast('שגיאת פרסום: ' + e.message); } finally { bp.disabled = false; }
   };
   const b = $('b-share');
